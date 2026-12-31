@@ -47,7 +47,7 @@ See [data sources](docs/data-sources.md) and [roadmap](docs/roadmap.md). Officia
 
 ## Statewide Texas data pipeline
 
-See the [statewide import guide](docs/texas-import.md). The metadata-only importer validates complete authorized statewide snapshots, reports missing and conflicting records, and creates an SQLite RTree index for geographic queries. It exports app-ready GeoJSON with direct Atlas record links. No official source dataset is bundled or live-tested yet.
+See the [statewide import guide](docs/texas-import.md). The metadata-only importer validates complete authorized statewide snapshots, reports missing and conflicting records, and creates an SQLite RTree index for geographic queries. It exports app-ready GeoJSON with direct Atlas record links. The private December 30, 2026 source audit reconciles 17,380 official Atlas catalog records across 254 counties, with 16,127 locations indexed. See [source audit](docs/data-audit-2026-12-30.md). Raw data and the private database are not bundled. Topic inclusion/exclusion and the Family Discovery preset use existing official subject labels, not AI inference or age ratings.
 
 ## Development
 

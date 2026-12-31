@@ -1,4 +1,5 @@
 import { validCoordinate } from './geo.js';
+import { topicLabels } from './topics.js';
 
 export function readRoute(data) {
   const geometry = data?.type === 'Feature' ? data.geometry : data;
@@ -34,6 +35,7 @@ export function readMarkers(data) {
       id: String(feature.id ?? p.id ?? i + 1) + '-' + i,
       name: String(p.name ?? p.title ?? p.Name ?? 'Unnamed marker'),
       category: String(p.category ?? 'Uncategorized'),
+      topics: topicLabels(p.category),
       description: String(p.description ?? ''),
       sourceUrl: atlasSource(p.source_url),
       county: typeof p.county === 'string' ? p.county : '',

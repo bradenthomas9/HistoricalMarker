@@ -1,18 +1,51 @@
 import { findMarkers, routeLengthKm, KM_PER_MILE } from './geo.js';
 import { readRoute, readMarkers } from './imports.js';
 import { demoRoute, demoMarkers } from './demo.js';
+import { availableTopics, topicKey } from './topics.js';
 
 const $ = id => document.getElementById(id);
 let route = demoRoute, markers = demoMarkers;
 let routeDemo = true, markersDemo = true, selected = null;
+let includeTopics = new Set(), excludeTopics = new Set(), family = false;
+let topics = [];
+const currentFilters = () => ({include:[...includeTopics],exclude:[...excludeTopics],family});
 const canvas = $('map');
 const ctx = canvas.getContext('2d');
 
 function updateCategories() {
-  const previous = $('category').value;
-  $('category').replaceChildren(new Option('All categories', 'all'));
-  [...new Set(markers.map(m => m.category))].sort().forEach(c => $('category').append(new Option(c, c)));
-  if ([...$('category').options].some(o => o.value === previous)) $('category').value = previous;
+  topics = availableTopics(markers);
+  const keys = new Set(topics.map(t=>t.key));
+  includeTopics = new Set([...includeTopics].filter(k=>keys.has(k)));
+  excludeTopics = new Set([...excludeTopics].filter(k=>keys.has(k)));
+  const options = $('topic-options'); options.replaceChildren();
+  for(const topic of topics){
+    const option=document.createElement('option');option.value=topic.label;option.label=topic.count+' markers';options.append(option);
+  }
+  renderFilterChips();
+}
+function renderFilterChips(){
+  $('family-mode').setAttribute('aria-pressed',String(family));
+  const container=$('topic-chips');container.replaceChildren();
+  for(const [set,prefix] of [[includeTopics,'Include'],[excludeTopics,'Hide']]){
+    for(const key of set){
+      const label=topics.find(t=>t.key===key)?.label??key;
+      const chip=document.createElement('button');chip.type='button';chip.className='topic-chip';
+      chip.textContent=prefix+': '+label+' ×';chip.setAttribute('aria-label','Remove '+prefix.toLowerCase()+' filter '+label);
+      chip.addEventListener('click',()=>{set.delete(key);selected=null;renderFilterChips();render();});
+      container.append(chip);
+    }
+  }
+}
+function addTopic(hide){
+  const key=topicKey($('topic-input').value);
+  if(!topics.some(t=>t.key===key)){$('filter-message').textContent='Choose an available official subject.';return;}
+  const target=hide?excludeTopics:includeTopics, other=hide?includeTopics:excludeTopics;
+  other.delete(key);target.add(key);$('topic-input').value='';$('filter-message').textContent='';
+  selected=null;renderFilterChips();render();
+}
+function resetTopics(){
+  includeTopics.clear();excludeTopics.clear();family=false;$('topic-input').value='';$('filter-message').textContent='';
+  renderFilterChips();
 }
 
 function draw(matches) {
@@ -52,14 +85,14 @@ function draw(matches) {
 
 function render() {
   const radius = Number($('radius').value);
-  const matches = findMarkers(route, markers, radius, $('category').value);
+  const matches = findMarkers(route, markers, radius, currentFilters());
   $('radius-value').textContent = radius + ' mi';
   $('count').textContent = matches.length;
   $('route-label').textContent = routeDemo ? 'Dallas to Austin' : 'Imported route';
   $('route-info').textContent = Math.round(routeLengthKm(route)/KM_PER_MILE) + ' mi · ' + (routeDemo?'illustrative line':'imported geometry');
   $('route-status').textContent = routeDemo ? 'Demo line' : 'Imported';
   const list = $('results'); list.replaceChildren();
-  if (!matches.length) {const p=document.createElement('p');p.className='empty';p.textContent='No markers match this corridor. Increase the distance or change the category.';list.append(p);}
+  if (!matches.length) {const p=document.createElement('p');p.className='empty';p.textContent='No markers match this corridor. Increase distance or adjust topic preferences.';list.append(p);}
   matches.forEach(m => {
     const button=document.createElement('button');button.type='button';button.className='marker';button.setAttribute('aria-pressed',String(m.id===selected));
     const title=document.createElement('span');title.className='marker-title';
@@ -102,14 +135,17 @@ async function importFile(event, parser, apply) {
   try {
     if(file.size>20*1024*1024) throw new Error('Please select a GeoJSON file under 20 MB.');
     const parsed=parser(JSON.parse(await file.text()));
-    apply(parsed);selected=null;updateCategories();report();render();
+    apply(parsed);selected=null;resetTopics();updateCategories();report();render();
   } catch(error) {$('messages').textContent='Import failed: '+error.message;}
   finally {event.target.value='';}
 }
 $('radius').addEventListener('input',render);
-$('category').addEventListener('change',()=>{selected=null;render();});
+$('include-topic').addEventListener('click',()=>addTopic(false));
+$('exclude-topic').addEventListener('click',()=>addTopic(true));
+$('clear-topics').addEventListener('click',()=>{resetTopics();selected=null;render();});
+$('family-mode').addEventListener('click',()=>{family=!family;selected=null;renderFilterChips();render();});
 $('route-file').addEventListener('change',e=>importFile(e,readRoute,v=>{route=v;routeDemo=false;}));
 $('marker-file').addEventListener('change',e=>importFile(e,readMarkers,v=>{markers=v;markersDemo=false;}));
-$('reset').addEventListener('click',()=>{route=demoRoute;markers=demoMarkers;routeDemo=markersDemo=true;selected=null;$('radius').value=5;$('category').value='all';updateCategories();report();render();});
-new ResizeObserver(()=>draw(findMarkers(route,markers,Number($('radius').value),$('category').value))).observe(canvas);
+$('reset').addEventListener('click',()=>{route=demoRoute;markers=demoMarkers;routeDemo=markersDemo=true;selected=null;$('radius').value=5;resetTopics();updateCategories();report();render();});
+new ResizeObserver(()=>draw(findMarkers(route,markers,Number($('radius').value),currentFilters()))).observe(canvas);
 updateCategories();report();render();

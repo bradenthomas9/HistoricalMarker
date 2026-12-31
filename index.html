@@ -31,8 +31,16 @@
           <label for="radius">Distance from route <strong id="radius-value">5 mi</strong></label>
           <input type="range" id="radius" min="1" max="30" step="1" value="5">
           <div class="scale"><span>1 mi</span><span>30 mi</span></div>
-          <label for="category">Historical interests</label>
-          <select id="category"><option value="all">All categories</option></select>
+          <label for="topic-input">Historical interests</label>
+          <button id="family-mode" type="button" class="family-mode" aria-pressed="false">Family discovery</button>
+          <p class="filter-hint">Focus on learning-friendly topics; not an age-suitability rating.</p>
+          <div class="topic-controls">
+            <input id="topic-input" type="search" list="topic-options" placeholder="Find an official subject">
+            <datalist id="topic-options"></datalist>
+            <div class="filter-actions"><button id="include-topic" type="button">Include</button><button id="exclude-topic" type="button">Hide</button><button id="clear-topics" type="button">Clear</button></div>
+          </div>
+          <div id="topic-chips" class="topic-chips" aria-live="polite"></div>
+          <p id="filter-message" class="filter-hint" role="status"></p>
         </div>
         <div id="results" class="results" aria-live="polite"></div>
         <div id="marker-source" class="marker-source" hidden></div>
@@ -47,7 +55,7 @@
       </div>
       <p id="messages" role="status">Demo route and fabricated marker records are displayed. Distances are estimates of straight-line proximity, not driving time.</p>
     </section>
-    <footer>HistoryRoute · Built for curious travelers. <a href="https://atlas.thc.texas.gov/" target="_blank" rel="noopener noreferrer">Texas Historic Sites Atlas ↗</a></footer>
+    <footer>HistoryRoute · Marker data attribution: Texas Historical Commission, Texas Historic Sites Atlas. <a href="https://atlas.thc.texas.gov/" target="_blank" rel="noopener noreferrer">Texas Historic Sites Atlas ↗</a></footer>
   </main>
   <script type="module" src="./src/app.js"></script>
 </body>

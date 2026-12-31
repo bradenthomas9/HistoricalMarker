@@ -7,10 +7,10 @@
 - Import validated GeoJSON and support responsive layouts.
 - Test core geometry and attach continuous integration.
 
-## 0.2 — Statewide official Texas data (next)
+## 0.2 — Statewide official Texas data (private snapshot reconciled)
 
-- Confirm reuse permissions with the Texas Historical Commission, including data and inscription text.
-- Import the entire approved statewide marker-location snapshot across all Texas counties, rather than limiting the source to an East Texas pilot.
+- Confirm public redistribution permissions with the Texas Historical Commission, including tabular data and inscription text (pending; GIS metadata requests provider credit).
+- Reconciled all 17,380 Atlas catalog records across all 254 counties, indexing 16,127 verified candidate locations in a private snapshot. No source files or full data are committed.
 - Build a reproducible import pipeline, coverage report, and data dictionary.
 - Store source ID, title, exact available location, official category, county, attribution, marker installation year, source URL, retrieval date, and validation status.
 - Preserve the authorized original inscription or source link; no generated stories or per-marker LLM calls.
@@ -21,7 +21,7 @@
 - Geocode origin/destination and retrieve real road geometry.
 - Display a map and query a spatially indexed statewide source near the route.
 - Calculate route progress and proximity; distinguish actual detour time from straight-line distance.
-- Support compact results and grouping when markers are dense.
+- Support compact results and grouping when markers are dense. Topic include/exclude and an optional Family Discovery preference based on official source subjects are implemented; validate on mobile.
 - Exercise representative routes across Texas and verify mobile usability.
 
 ## 0.4 — Regional identity

@@ -49,6 +49,12 @@ class TestSnapshot(unittest.TestCase):
                 self.assertEqual(c.execute("SELECT count(*) FROM marker_rtree").fetchone()[0],2)
             with self.assertRaises(FileExistsError): write_database(p,r,report,"2026-12-30","demo","source")
 
+    def test_download_mapping_does_not_require_county(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"map.json";p.write_text(json.dumps({"source_id":"ID","title":"NAME"}))
+            self.assertEqual(read_mapping(p,required=("source_id","title"))["title"],"NAME")
+            with self.assertRaises(ValueError):read_mapping(p)
+
     def test_mapping_rejects_inscription(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"map.json";p.write_text(json.dumps({**MAPPING,"inscription":"TEXT"}))
