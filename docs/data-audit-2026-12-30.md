@@ -35,8 +35,8 @@ The source contains metadata inconsistencies and the publisher disclaims accurac
 
 ## Content and privacy
 
-The fetched tabular export includes marker text; descriptions and photographs are **not** copied into the application, checkpoint or public repository. The local metadata checkpoint contains factual source fields, location, official subjects and source links. Public redistribution of the tabular dataset/inscriptions and historical imagery remains subject to confirmed permissions. The raw files, joined metadata and private SQLite database stay out of Git. No generated narratives or per-marker model calls.
+The original audit covered the metadata pipeline. The subsequent private reader pairs 14,965 inscriptions with mapped IDs. The public demo includes eight short summaries and individual record links. Raw exports, inscription text, the full location layer, and the SQLite database remain outside Git.
 
-## Filter direction
+## Filters
 
-The official subject field uses semicolon-separated labels, some with comma punctuation. The application supports inclusive OR filters and exclusions; exclusions take priority. Family Discovery is an optional deterministic topic preference (e.g. railroads, parks, geology, education) with explicit military/cemetery-related exclusions. It is **not** an age-suitability or safety rating. Users can disable the preset and choose other official subjects.
+The app matches semicolon-separated Atlas subjects. Selecting multiple interests returns records matching any of them. Cemetery and fatal-event exclusions take precedence. Keywords can miss records and are not age ratings.

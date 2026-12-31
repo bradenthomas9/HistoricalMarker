@@ -1,0 +1,20 @@
+# HistoryRoute release notes
+
+## 0.6.1 · Public portfolio demo
+
+- A fresh clone opens with eight linked historical summaries when the statewide files are absent.
+- Both directions of Dallas–Waco and Waco–Nacogdoches have sample coverage tests.
+- The project guide distinguishes sample content from the private statewide installation.
+
+## 0.6.0 · Road atlas
+
+- Added optional current-location starts, packaged road geometry, interactive county context and regional artwork tied to marker or drive position.
+- Added Piper and Kokoro voices, foreground GPS lifecycle tests and specific cemetery and fatal-event filters.
+
+[Implementation and checks](https://github.com/bradenthomas9/HistoricalMarker/pull/12)
+
+## 0.5.0 · Foreground reader
+
+- Added local Atlas text import, spoken excerpts, full readings and history of heard markers.
+
+[Implementation and checks](https://github.com/bradenthomas9/HistoricalMarker/pull/11)

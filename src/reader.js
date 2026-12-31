@@ -103,7 +103,7 @@ export function createReader(seen, persist, save, saved, directions, landscape) 
       (Number.isFinite(marker.alongKm)
         ? 'Mile ' + Math.round(marker.alongKm / KM_PER_MILE) + ' · '
         : '') +
-      'Atlas excerpt';
+      (marker.sample ? 'Demo summary' : 'Atlas excerpt');
     $('excerpt').textContent = opening(texts[marker.id]);
     const lead = $('excerpt').textContent.replace(/…$/, '');
     const rest = texts[marker.id].slice(lead.length).trim();
