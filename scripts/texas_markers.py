@@ -18,12 +18,12 @@ EXPECTED_COUNTIES = 254
 FIELDS = ("source_id", "title", "county", "subject", "marker_year", "condition", "access")
 REQUIRED = ("source_id", "title", "county")
 
-def read_mapping(path):
+def read_mapping(path, required=REQUIRED):
     mapping = json.loads(Path(path).read_text(encoding="utf-8"))
     if not isinstance(mapping, dict) or set(mapping) - set(FIELDS):
         raise ValueError("Mapping must use the documented factual field names only.")
-    if any(not isinstance(mapping.get(k), str) or not mapping[k].strip() for k in REQUIRED):
-        raise ValueError("Mapping must specify source_id, title and county.")
+    if any(not isinstance(mapping.get(k), str) or not mapping[k].strip() for k in required):
+        raise ValueError("Mapping must specify: "+", ".join(required))
     if any(not isinstance(v, str) or not v.strip() for v in mapping.values()):
         raise ValueError("Field mappings must be nonempty strings.")
     if len(set(mapping.values())) != len(mapping):
@@ -275,7 +275,7 @@ def main(argv=None):
         print(json.dumps({"name":meta.get("name"),"fields":meta.get("fields"),"maxRecordCount":meta.get("maxRecordCount")},indent=2))
     elif args.command=="download":
         if Path(args.output).exists(): raise FileExistsError(args.output)
-        doc=download_snapshot(read_mapping(args.mapping))
+        doc=download_snapshot(read_mapping(args.mapping, required=("source_id","title")))
         write_new_json(args.output,doc);print(f"Downloaded {len(doc['features'])} source records.")
     elif args.command=="import":
         date=dt.date.fromisoformat(args.retrieved_date)

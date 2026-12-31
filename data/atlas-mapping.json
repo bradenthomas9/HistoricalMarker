@@ -1,0 +1,9 @@
+{
+  "source_id": "Atlas_Number",
+  "title": "Title",
+  "county": "County",
+  "subject": "Code",
+  "marker_year": "Year",
+  "condition": "ConditionText",
+  "access": "Access"
+}

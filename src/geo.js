@@ -1,3 +1,5 @@
+import { matchesTopicFilters } from './topics.js';
+
 // Coordinates use GeoJSON convention: [longitude, latitude].
 // Corridor distances approximate straight-line distance, not road detours.
 const KM_PER_DEGREE = Math.PI * 6371.0088 / 180;
@@ -43,8 +45,9 @@ export function routeLengthKm(route) {
 
 export function findMarkers(route, markers, radiusMiles, category = 'all') {
   if (!Number.isFinite(radiusMiles) || radiusMiles < 0) throw new Error('Invalid search radius.');
+  const filters = typeof category === 'string' ? { include: category === 'all' ? [] : [category] } : category;
   return markers
-    .filter(m => category === 'all' || m.category === category)
+    .filter(m => matchesTopicFilters(m, filters))
     .map(m => ({ ...m, ...nearestOnRoute(m.coordinates, route) }))
     .filter(m => m.distanceKm <= radiusMiles * KM_PER_MILE)
     .sort((a, b) => a.alongKm - b.alongKm || a.distanceKm - b.distanceKm);
