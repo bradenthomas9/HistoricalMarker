@@ -1,62 +1,10 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f3eb">
-  <meta name="description" content="Explore the history surrounding your route.">
-  <title>HistoryRoute — Take the scenic past</title>
-  <link rel="stylesheet" href="./src/style.css">
-</head>
-<body>
-  <header class="header">
-    <a class="wordmark" href="./" aria-label="HistoryRoute home"><span class="brand-icon">H</span> HistoryRoute</a>
-    <span class="edition">Prototype · v0.1</span>
-  </header>
-  <main>
-    <section class="intro">
-      <p class="eyebrow">THE HISTORY BETWEEN HERE AND THERE</p>
-      <h1>Take the scenic past.</h1>
-      <p>Find stories along your journey.</p>
-    </section>
-    <section class="workspace" aria-label="Route explorer">
-      <div class="map-panel">
-        <div class="map-top"><div><p class="eyebrow">ROUTE OVERVIEW</p><h2 id="route-label">Dallas to Austin</h2><p id="route-info" class="muted">Illustrative Texas route</p></div><span class="status" id="route-status">Demo line</span></div>
-        <canvas id="map" aria-label="Geographic route overview showing marker positions. All results are also listed beside the map."></canvas>
-        <div class="map-legend"><span><i class="line-swatch"></i> Route</span><span><i class="dot-swatch"></i> Matching marker</span><span class="muted">Geographic preview · no road basemap</span></div>
-      </div>
-      <aside class="discover">
-        <div class="discover-heading"><div><p class="eyebrow">EXPLORE THE WAY</p><h2>Along your route</h2></div><div id="count" class="count" aria-live="polite">0</div></div>
-        <div class="controls">
-          <label for="radius">Distance from route <strong id="radius-value">5 mi</strong></label>
-          <input type="range" id="radius" min="1" max="30" step="1" value="5">
-          <div class="scale"><span>1 mi</span><span>30 mi</span></div>
-          <label for="topic-input">Historical interests</label>
-          <button id="family-mode" type="button" class="family-mode" aria-pressed="false">Family discovery</button>
-          <p class="filter-hint">Focus on learning-friendly topics; not an age-suitability rating.</p>
-          <div class="topic-controls">
-            <input id="topic-input" type="search" list="topic-options" placeholder="Find an official subject">
-            <datalist id="topic-options"></datalist>
-            <div class="filter-actions"><button id="include-topic" type="button">Include</button><button id="exclude-topic" type="button">Hide</button><button id="clear-topics" type="button">Clear</button></div>
-          </div>
-          <div id="topic-chips" class="topic-chips" aria-live="polite"></div>
-          <p id="filter-message" class="filter-hint" role="status"></p>
-        </div>
-        <div id="results" class="results" aria-live="polite"></div>
-        <div id="marker-source" class="marker-source" hidden></div>
-      </aside>
-    </section>
-    <section class="data-panel">
-      <div><h2>Bring your own route & markers</h2><p class="muted">Import GeoJSON files to explore a real route and marker collection from authorized sources.</p></div>
-      <div class="file-actions">
-        <label class="file-button">Import route<input id="route-file" type="file" accept=".json,.geojson,application/json,application/geo+json"></label>
-        <label class="file-button">Import markers<input id="marker-file" type="file" accept=".json,.geojson,application/json,application/geo+json"></label>
-        <button id="reset" type="button">Reset demo</button>
-      </div>
-      <p id="messages" role="status">Demo route and fabricated marker records are displayed. Distances are estimates of straight-line proximity, not driving time.</p>
-    </section>
-    <footer>HistoryRoute · Marker data attribution: Texas Historical Commission, Texas Historic Sites Atlas. <a href="https://atlas.thc.texas.gov/" target="_blank" rel="noopener noreferrer">Texas Historic Sites Atlas ↗</a></footer>
-  </main>
-  <script type="module" src="./src/app.js"></script>
-</body>
-</html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#183b31"><title>HistoryRoute | Texas</title><link rel="stylesheet" href="./src/style.css"></head>
+<body><header class="mast"><a href="./" class="brand">HistoryRoute<span>Texas</span></a><button id="saved-tab" class="saved-tab">Saved places <span id="saved-count">0</span></button></header>
+<main><section class="hero"><div class="hero-inner"><span id="region-tag">Piney Woods · Texas</span><h1>History along the way.</h1><p>Discover the people, places and events that shaped the land you're passing through.</p></div></section>
+<section class="trip" aria-label="Explore Texas"><div class="tabs"><button id="route-tab" aria-pressed="true">Along a route</button><button id="state-tab" aria-pressed="false">Explore Texas</button><button id="nearby-tab" aria-pressed="false">Near me</button></div><div id="route-fields" class="route-fields"><label>From<select id="origin"></select></label><label>To<select id="destination"></select></label><button id="swap" title="Swap origin and destination" aria-label="Swap origin and destination">⇄</button></div><div id="nearby-fields" hidden><button id="locate" class="action-primary">Use my location</button><p class="subtle" id="location-status">Your location stays in this browser. Use while parked or as a passenger.</p></div><div id="county-fields" hidden><label>County<select id="county"><option value="">All counties</option></select></label></div><div class="route-bottom"><span id="route-note">Approximate route corridor, not driving directions.</span><a id="open-trip" target="_blank" rel="noopener noreferrer">Open route in Maps</a></div>
+<div id="radius-fields" class="radius"><label for="radius">Search distance <strong id="radius-value">5 mi</strong></label><input id="radius" type="range" min="1" max="30" value="5"></div></section>
+<section class="preferences"><div class="section-head"><h2>What interests you?</h2><button id="clear" class="text-btn">Clear interests</button></div><div id="interests" class="chips"></div><div class="avoid"><label><input type="checkbox" id="hide-cemeteries" checked> Hide cemeteries</label><label><input type="checkbox" id="hide-difficult"> Hide difficult history</label><button id="family-mode" aria-pressed="false">Family outing</button></div><p class="subtle">Filters use recorded topics, not age ratings. Difficult history is a best-effort filter.</p><label class="search-label" for="search">Find a place or subject</label><input id="search" type="search" placeholder="Railroads, architecture, Caddo…"></section>
+<section class="discovery"><div id="map-wrap" class="map-wrap"><canvas id="map" aria-label="Approximate route and matching marker locations"></canvas><div class="map-label"><span>● Markers</span><span>Planning line · no road basemap</span></div></div><div class="finds"><div class="section-head"><div><h2 id="results-title">Places worth exploring</h2><p id="result-count" class="subtle" role="status">Loading Texas marker records…</p></div><label class="sort-label">Sort<select id="sort"><option value="recommended">Interest match</option><option value="route">Route order</option><option value="nearest">Nearest corridor</option></select></label></div><div class="marker-list" id="results"></div><button id="more" class="more" hidden>Show more places</button></div></section>
+<details class="data-panel"><summary>Data & route options</summary><p id="data-status" role="status">Loading marker records.</p><div class="file-actions"><label class="file-button">Import route GeoJSON<input id="route-file" type="file" accept=".json,.geojson,application/json"></label><label class="file-button">Import marker GeoJSON<input id="marker-file" type="file" accept=".json,.geojson,application/json"></label></div><p>Original marker records are credited to the <a href="https://atlas.thc.texas.gov/" target="_blank" rel="noopener noreferrer">Texas Historical Commission · Texas Historic Sites Atlas</a>. Coordinates and access information can be outdated; confirm before visiting. Full inscriptions are linked, not invented.</p></details>
+</main><footer>HistoryRoute · Texas historical marker discovery <span>Plan before driving.</span></footer>
+<script type="module" src="./src/app.js"></script></body></html>

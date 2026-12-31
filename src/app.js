@@ -1,151 +1,37 @@
-import { findMarkers, routeLengthKm, KM_PER_MILE } from './geo.js';
-import { readRoute, readMarkers } from './imports.js';
-import { demoRoute, demoMarkers } from './demo.js';
-import { availableTopics, topicKey } from './topics.js';
-
-const $ = id => document.getElementById(id);
-let route = demoRoute, markers = demoMarkers;
-let routeDemo = true, markersDemo = true, selected = null;
-let includeTopics = new Set(), excludeTopics = new Set(), family = false;
-let topics = [];
-const currentFilters = () => ({include:[...includeTopics],exclude:[...excludeTopics],family});
-const canvas = $('map');
-const ctx = canvas.getContext('2d');
-
-function updateCategories() {
-  topics = availableTopics(markers);
-  const keys = new Set(topics.map(t=>t.key));
-  includeTopics = new Set([...includeTopics].filter(k=>keys.has(k)));
-  excludeTopics = new Set([...excludeTopics].filter(k=>keys.has(k)));
-  const options = $('topic-options'); options.replaceChildren();
-  for(const topic of topics){
-    const option=document.createElement('option');option.value=topic.label;option.label=topic.count+' markers';options.append(option);
-  }
-  renderFilterChips();
+import { cities, interests, classify, filterCandidates, corridor, orderStops, directionsUrl } from './discovery.js';
+import { readMarkers, readRoute } from './imports.js';
+import { KM_PER_MILE, distanceKm } from './geo.js';
+const $=id=>document.getElementById(id);
+const state={markers:[],mode:'route',selected:new Set(),limit:18,route:null,cache:null,external:false,location:null,saved:new Set(),hideCemeteries:true,hideDifficult:false};
+const regions={pine:'Piney Woods',coast:'Gulf Coast',hill:'Hill Country',prairie:'Prairies & Lakes',west:'West Texas',plains:'Panhandle & Plains',south:'South Texas'};
+function readLocal(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
+function writeLocal(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}
+const pref=readLocal('historyroute.preferences',{});state.selected=new Set((pref.selected??[]).filter(id=>interests.some(g=>g.id===id)));state.saved=new Set(readLocal('historyroute.saved',[]));$('hide-cemeteries').checked=pref.hideCemeteries??true;$('hide-difficult').checked=pref.hideDifficult??false;
+function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n}
+function button(text,cls,fn){const n=el('button',cls,text);n.type='button';n.addEventListener('click',fn);return n}
+function link(text,url,cls){const n=el('a',cls,text);n.href=url;n.target='_blank';n.rel='noopener noreferrer';return n}
+function prefs(){writeLocal('historyroute.preferences',{selected:[...state.selected],hideCemeteries:$('hide-cemeteries').checked,hideDifficult:$('hide-difficult').checked})}
+function setMarkers(m){state.markers=m.map(v=>({...v,classification:classify(v)}));state.cache=null;const county=$('county');county.replaceChildren(new Option('All counties',''));[...new Set(state.markers.map(x=>x.county).filter(Boolean))].sort().forEach(c=>county.add(new Option(c,c)));render()}
+for(const c of cities){$('origin').add(new Option(c.name,c.name));$('destination').add(new Option(c.name,c.name))}
+$('origin').value='Tyler';$('destination').value='Nacogdoches';
+function updateRoute(){const a=cities.find(c=>c.name===$('origin').value),b=cities.find(c=>c.name===$('destination').value);state.route=[a.coordinates,b.coordinates];state.external=false;state.cache=null;document.body.dataset.region=b.region;$('region-tag').textContent=regions[b.region]+' · Texas';$('route-note').textContent='Straight-line planning corridor · not a driving route';$('open-trip').href='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(a.name+', Texas')+'&destination='+encodeURIComponent(b.name+', Texas');$('open-trip').hidden=false;render()}
+function setMode(mode){state.mode=mode;state.limit=18;render()}
+function renderChips(){const container=$('interests');container.replaceChildren();for(const i of interests){const b=button(i.label,'chip',()=>{state.selected.has(i.id)?state.selected.delete(i.id):state.selected.add(i.id);state.limit=18;prefs();render()});b.setAttribute('aria-pressed',String(state.selected.has(i.id)));container.append(b)}}
+function mapDraw(matches){const canvas=$('map'),w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h||!state.route)return;const d=Math.min(devicePixelRatio||1,2);canvas.width=w*d;canvas.height=h*d;const ctx=canvas.getContext('2d');ctx.scale(d,d);const points=[...state.route,...matches.map(m=>m.coordinates)],xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),lo=Math.min(...xs),hi=Math.max(...xs),bot=Math.min(...ys),top=Math.max(...ys),mx=(lo+hi)/2,my=(bot+top)/2,cos=Math.cos(my*Math.PI/180),scale=Math.min((w-56)/Math.max(.04,(hi-lo)*cos),(h-56)/Math.max(.04,top-bot));const project=p=>[w/2+(p[0]-mx)*cos*scale,h/2-(p[1]-my)*scale];ctx.fillStyle='#eaeee3';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#dce3d7';ctx.lineWidth=1;for(let x=24;x<w;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}for(let y=24;y<h;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}ctx.strokeStyle='#577b68';ctx.lineWidth=4;ctx.lineJoin='round';ctx.beginPath();state.route.forEach((p,i)=>{const [x,y]=project(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();for(const m of matches){const [x,y]=project(m.coordinates);ctx.beginPath();ctx.arc(x,y,state.saved.has(m.id)?5:3,0,Math.PI*2);ctx.fillStyle=state.saved.has(m.id)?'#244d3d':'#9a673d';ctx.fill()}for(const [i,p] of state.route.entries()){if(i!==0&&i!==state.route.length-1)continue;const [x,y]=project(p);ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fillStyle='#244d3d';ctx.fill();ctx.font='600 12px system-ui';ctx.fillText(state.external?(i===0?'Start':'End'):(i===0?$('origin').value:$('destination').value),Math.min(w-85,x+8),Math.max(16,y-8))}}
+let displayed=[];
+function render(){renderChips();const mode=state.mode,routeMode=mode==='route',nearbyMode=mode==='nearby';$('route-tab').setAttribute('aria-pressed',String(routeMode));$('state-tab').setAttribute('aria-pressed',String(mode==='state'));$('nearby-tab').setAttribute('aria-pressed',String(nearbyMode));$('nearby-fields').hidden=!nearbyMode;$('saved-tab').setAttribute('aria-pressed',String(mode==='saved'));$('saved-count').textContent=state.saved.size;$('route-fields').hidden=!routeMode;$('route-fields').querySelectorAll('select').forEach(x=>x.disabled=!routeMode);$('county-fields').hidden=mode!=='state';$('radius-fields').hidden=!(routeMode||nearbyMode);$('map-wrap').hidden=!routeMode;$('open-trip').hidden=!routeMode||state.external;$('route-note').hidden=!routeMode;$('radius-value').textContent=$('radius').value+' mi';$('sort').options[1].disabled=!routeMode;$('sort').options[2].disabled=!(routeMode||nearbyMode);if(!routeMode&&!nearbyMode&&$('sort').value!=='recommended')$('sort').value='recommended';
+ const hideCemeteries=$('hide-cemeteries').checked,hideDifficult=$('hide-difficult').checked;$('family-mode').setAttribute('aria-pressed',String(hideCemeteries&&hideDifficult));
+ const radius=Number($('radius').value);
+ let source=state.markers;if(routeMode){if(!state.cache||state.cache.radius!==radius){state.cache={radius,markers:corridor(source,state.route,radius)}}source=state.cache.markers}if(nearbyMode){source=state.location?source.map(m=>({...m,distanceKm:distanceKm(state.location,m.coordinates)})).filter(m=>m.distanceKm<=radius*KM_PER_MILE):[];}
+ if(mode==='saved'){source=source.filter(x=>state.saved.has(x.id));displayed=orderStops(source)}else{displayed=orderStops(filterCandidates(source,{selected:[...state.selected],hideCemeteries,hideDifficult,query:$('search').value,county:mode==='state'?$('county').value:''}),$('sort').value,[...state.selected])}
+ $('results-title').textContent=mode==='saved'?'Your saved places':mode==='state'?'Explore Texas':nearbyMode?'Places near you':'Places worth exploring';$('result-count').textContent=displayed.length.toLocaleString()+' of '+source.length.toLocaleString()+(mode==='saved'?' saved places':' markers in this view');const list=$('results');list.replaceChildren();if(!displayed.length)list.append(el('p','empty',nearbyMode&&!state.location?'Allow location to find nearby markers.':state.markers.length?'No matching markers. Try widening your search or changing filters.':'Marker data is loading, or import a source file below.'));
+ for(const m of displayed.slice(0,state.limit)){const card=el('article','marker');const info=el('div','marker-info');const groups=m.classification.groups.map(id=>interests.find(g=>g.id===id)?.label).filter(Boolean);const meta=[m.county?m.county+' County':'Texas',routeMode?(m.distanceKm/KM_PER_MILE).toFixed(1)+' mi from line':nearbyMode?(m.distanceKm/KM_PER_MILE).toFixed(1)+' mi away (straight line)':null].filter(Boolean).join(' · ');info.append(el('div','marker-meta',meta),el('h3','',m.name),el('p','marker-topics',m.category==='Uncategorized'?'No recorded subject':m.category));if(groups.length)info.append(el('p','interest-reason','Matches: '+groups.filter(g=>!state.selected.size||[...state.selected].some(id=>interests.find(x=>x.id===id)?.label===g)).join(' · ')));const details=el('details','marker-detail');details.append(el('summary','','Record details'),el('p','', [m.markerYear?'Marker installed '+m.markerYear:null,m.condition?'Condition: '+m.condition:null,m.access].filter(Boolean).join(' · ')||'No additional metadata recorded.'));info.append(details);const actions=el('div','actions');if(m.sourceUrl)actions.append(link('Read marker',m.sourceUrl,'action-primary'));actions.append(link('Directions',directionsUrl(m),'action'));const limit=state.limit;const save=button(state.saved.has(m.id)?'Saved':'Save','action',()=>{state.saved.has(m.id)?state.saved.delete(m.id):state.saved.add(m.id);writeLocal('historyroute.saved',[...state.saved]);state.limit=limit;render()});save.setAttribute('aria-pressed',String(state.saved.has(m.id)));actions.append(save);card.append(info,actions);list.append(card)}
+ $('more').hidden=displayed.length<=state.limit;if(routeMode)mapDraw(displayed);
 }
-function renderFilterChips(){
-  $('family-mode').setAttribute('aria-pressed',String(family));
-  const container=$('topic-chips');container.replaceChildren();
-  for(const [set,prefix] of [[includeTopics,'Include'],[excludeTopics,'Hide']]){
-    for(const key of set){
-      const label=topics.find(t=>t.key===key)?.label??key;
-      const chip=document.createElement('button');chip.type='button';chip.className='topic-chip';
-      chip.textContent=prefix+': '+label+' ×';chip.setAttribute('aria-label','Remove '+prefix.toLowerCase()+' filter '+label);
-      chip.addEventListener('click',()=>{set.delete(key);selected=null;renderFilterChips();render();});
-      container.append(chip);
-    }
-  }
-}
-function addTopic(hide){
-  const key=topicKey($('topic-input').value);
-  if(!topics.some(t=>t.key===key)){$('filter-message').textContent='Choose an available official subject.';return;}
-  const target=hide?excludeTopics:includeTopics, other=hide?includeTopics:excludeTopics;
-  other.delete(key);target.add(key);$('topic-input').value='';$('filter-message').textContent='';
-  selected=null;renderFilterChips();render();
-}
-function resetTopics(){
-  includeTopics.clear();excludeTopics.clear();family=false;$('topic-input').value='';$('filter-message').textContent='';
-  renderFilterChips();
-}
-
-function draw(matches) {
-  const w = canvas.clientWidth, h = canvas.clientHeight;
-  if (!w || !h) return;
-  const dpr = Math.min(devicePixelRatio || 1, 2);
-  canvas.width = w * dpr; canvas.height = h * dpr;
-  ctx.scale(dpr, dpr);
-  const points = [...route, ...matches.map(m => m.coordinates)];
-  let minLon=Infinity, maxLon=-Infinity, minLat=Infinity, maxLat=-Infinity;
-  for(const [lon,lat] of points){minLon=Math.min(minLon,lon);maxLon=Math.max(maxLon,lon);minLat=Math.min(minLat,lat);maxLat=Math.max(maxLat,lat);}
-  const lonScale = Math.max(.01, Math.cos((maxLat + minLat) * Math.PI / 360));
-  const spanX = Math.max(.02, (maxLon - minLon) * lonScale);
-  const spanY = Math.max(.02, maxLat - minLat);
-  const padding = 42;
-  const scale = Math.min((w - 2 * padding) / spanX, (h - 2 * padding) / spanY);
-  const midLon = (maxLon + minLon) / 2, midLat = (maxLat + minLat) / 2;
-  const project = p => [w / 2 + (p[0] - midLon) * lonScale * scale, h / 2 - (p[1] - midLat) * scale];
-  ctx.fillStyle = '#e9eddf'; ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = '#d9e0d0'; ctx.lineWidth = 1;
-  for (let x = 24; x < w; x += 36) {ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
-  for (let y = 24; y < h; y += 36) {ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
-  ctx.fillStyle = '#91a18c'; ctx.font = '10px system-ui'; ctx.fillText('N ↑', 14, 22);
-  function path() {ctx.beginPath();route.forEach((p,i)=>{const [x,y]=project(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});}
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  path(); ctx.strokeStyle = 'rgba(76,125,98,0.16)'; ctx.lineWidth = Math.max(3, Number($('radius').value) * KM_PER_MILE / 111.195 * scale * 2); ctx.stroke();
-  path(); ctx.strokeStyle = '#fffdf8'; ctx.lineWidth = 7; ctx.stroke();
-  path(); ctx.strokeStyle = '#346f5d'; ctx.lineWidth = 4; ctx.stroke();
-  function dot(p, r, color) {const [x,y]=project(p);ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fillStyle=color;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fffdf8';ctx.stroke();}
-  dot(route[0], 6, '#243b32'); dot(route.at(-1),6,'#243b32');
-  ctx.font='600 12px system-ui';ctx.fillStyle='#243b32';
-  for (const [p,label] of [[route[0],routeDemo?'Dallas':'Start'], [route.at(-1),routeDemo?'Austin':'End']]) {
-    const [x,y]=project(p);ctx.fillText(label,Math.min(w-56,x+10),Math.max(16,y-10));
-  }
-  matches.forEach(m => dot(m.coordinates, m.id===selected?9:5, m.id===selected?'#bf7733':'#a26a39'));
-}
-
-function render() {
-  const radius = Number($('radius').value);
-  const matches = findMarkers(route, markers, radius, currentFilters());
-  $('radius-value').textContent = radius + ' mi';
-  $('count').textContent = matches.length;
-  $('route-label').textContent = routeDemo ? 'Dallas to Austin' : 'Imported route';
-  $('route-info').textContent = Math.round(routeLengthKm(route)/KM_PER_MILE) + ' mi · ' + (routeDemo?'illustrative line':'imported geometry');
-  $('route-status').textContent = routeDemo ? 'Demo line' : 'Imported';
-  const list = $('results'); list.replaceChildren();
-  if (!matches.length) {const p=document.createElement('p');p.className='empty';p.textContent='No markers match this corridor. Increase distance or adjust topic preferences.';list.append(p);}
-  matches.forEach(m => {
-    const button=document.createElement('button');button.type='button';button.className='marker';button.setAttribute('aria-pressed',String(m.id===selected));
-    const title=document.createElement('span');title.className='marker-title';
-    const name=document.createElement('span');name.textContent=m.name;
-    const dist=document.createElement('small');dist.textContent=(m.distanceKm/KM_PER_MILE).toFixed(1)+' mi away';
-    title.append(name,dist);
-    const meta=document.createElement('span');meta.className='marker-meta';meta.textContent=m.category+' · Mile '+Math.round(m.alongKm/KM_PER_MILE)+(m.county?' · '+m.county:'')+(markersDemo?' · Demo':' · Imported');
-    button.append(title,meta);
-    if (m.id===selected && m.description) {const detail=document.createElement('span');detail.className='marker-details';detail.textContent=m.description;button.append(detail);}
-    button.addEventListener('click',()=>{selected=selected===m.id?null:m.id;render();[...list.children].find(b=>b.getAttribute('aria-pressed')==='true')?.focus();});
-    list.append(button);
-  });
-  const sourcePanel=$('marker-source');
-  sourcePanel.replaceChildren();
-  const active=matches.find(m=>m.id===selected);
-  sourcePanel.hidden=!active;
-  if (active) {
-    const facts=document.createElement('p');
-    facts.className='muted';
-    facts.textContent=[
-      active.markerYear && 'Marker installed: '+active.markerYear,
-      active.condition && 'Recorded condition: '+active.condition,
-      active.access && 'Recorded access: '+active.access
-    ].filter(Boolean).join(' · ') || (markersDemo?'Fabricated example marker.':'No additional source metadata available.');
-    sourcePanel.append(facts);
-    if(active.sourceUrl){
-      const a=document.createElement('a');a.href=active.sourceUrl;a.target='_blank';a.rel='noopener noreferrer';
-      a.textContent='Open original Texas Historic Sites Atlas record ↗';
-      sourcePanel.append(a);
-    }
-  }
-  draw(matches);
-}
-
-function report() {
-  $('messages').textContent=(routeDemo?'Illustrative demo route':'Imported route geometry')+' · '+(markersDemo?'Fabricated demo markers':'User-imported markers; verify source and permissions')+'. Distances are estimated straight-line proximity, not driving time.';
-}
-async function importFile(event, parser, apply) {
-  const file=event.target.files[0]; if(!file)return;
-  try {
-    if(file.size>20*1024*1024) throw new Error('Please select a GeoJSON file under 20 MB.');
-    const parsed=parser(JSON.parse(await file.text()));
-    apply(parsed);selected=null;resetTopics();updateCategories();report();render();
-  } catch(error) {$('messages').textContent='Import failed: '+error.message;}
-  finally {event.target.value='';}
-}
-$('radius').addEventListener('input',render);
-$('include-topic').addEventListener('click',()=>addTopic(false));
-$('exclude-topic').addEventListener('click',()=>addTopic(true));
-$('clear-topics').addEventListener('click',()=>{resetTopics();selected=null;render();});
-$('family-mode').addEventListener('click',()=>{family=!family;selected=null;renderFilterChips();render();});
-$('route-file').addEventListener('change',e=>importFile(e,readRoute,v=>{route=v;routeDemo=false;}));
-$('marker-file').addEventListener('change',e=>importFile(e,readMarkers,v=>{markers=v;markersDemo=false;}));
-$('reset').addEventListener('click',()=>{route=demoRoute;markers=demoMarkers;routeDemo=markersDemo=true;selected=null;$('radius').value=5;resetTopics();updateCategories();report();render();});
-new ResizeObserver(()=>draw(findMarkers(route,markers,Number($('radius').value),currentFilters()))).observe(canvas);
-updateCategories();report();render();
+function changed(){state.limit=18;prefs();render()}
+$('route-tab').onclick=()=>setMode('route');$('state-tab').onclick=()=>setMode('state');$('nearby-tab').onclick=()=>setMode('nearby');$('locate').onclick=()=>{if(!navigator.geolocation){$('location-status').textContent='Location is unavailable on this device.';return}$('location-status').textContent='Waiting for location permission…';navigator.geolocation.getCurrentPosition(p=>{state.location=[p.coords.longitude,p.coords.latitude];$('location-status').textContent='Location refreshed just now. Distances are straight-line estimates.';$('sort').value='nearest';render()},()=>{$('location-status').textContent='Could not get location. Check your browser location permission.'},{enableHighAccuracy:false,timeout:12000,maximumAge:30000})};$('saved-tab').onclick=()=>setMode('saved');$('clear').onclick=()=>{state.selected.clear();changed()};$('family-mode').onclick=()=>{const set=!($('hide-cemeteries').checked&&$('hide-difficult').checked);$('hide-cemeteries').checked=set;$('hide-difficult').checked=set;changed()};for(const id of ['hide-cemeteries','hide-difficult','sort','county'])$(id).onchange=changed;$('search').oninput=changed;$('radius').oninput=changed;$('origin').onchange=updateRoute;$('destination').onchange=updateRoute;$('swap').onclick=()=>{const v=$('origin').value;$('origin').value=$('destination').value;$('destination').value=v;updateRoute()};$('more').onclick=()=>{state.limit+=18;render()};
+async function file(event,parser,apply){try{const f=event.target.files[0];if(!f)return;if(f.size>20*1024*1024)throw Error('Choose a GeoJSON file under 20 MB');apply(parser(JSON.parse(await f.text())))}catch(e){$('data-status').textContent='Import failed: '+e.message}finally{event.target.value=''}}
+$('route-file').onchange=e=>file(e,readRoute,r=>{state.route=r;state.external=true;state.cache=null;state.mode='route';$('route-note').textContent='Imported route geometry';render()});$('marker-file').onchange=e=>file(e,readMarkers,m=>{setMarkers(m);$('data-status').textContent=m.length.toLocaleString()+' imported markers.'});
+new ResizeObserver(()=>{if(state.mode==='route')mapDraw(displayed)}).observe($('map'));
+updateRoute();
+fetch('./data/local/texas_markers_app.geojson').then(r=>{if(!r.ok)throw Error('No local data');return r.json()}).then(data=>{const markers=readMarkers(data);setMarkers(markers);$('data-status').textContent=markers.length.toLocaleString()+' mapped Texas Historical Commission records. Source snapshot: December 2026. Unresolved locations excluded.'}).catch(()=>{$('data-status').textContent='No local dataset installed. Import an authorized marker GeoJSON file.';render()});

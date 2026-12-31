@@ -2,13 +2,13 @@
 
 *HistoryRoute prototype*
 
-**Take the scenic past.** Discover historical markers near a travel route.
+Discover the people, places and events along your Texas travels.
 
 HistoryRoute is a portfolio project exploring geospatial queries, thoughtful interface design, and responsible public historical data integration.
 
 ## Status
 
-Version 0.1.0 is an offline-first technical prototype, not a navigation app. The included Dallas–Austin line is illustrative and all bundled marker records are fictional. No official marker dataset is bundled. Route proximity is straight-line distance, not additional driving time.
+Version 0.2 introduces statewide exploration, topic preferences, independent cemetery and difficult-history filters, local saved places, and a user-initiated nearby search. The private hosted preview uses 16,127 mapped official records. No official marker dataset is bundled in this public repository. City-to-city routes are straight-line planning corridors, not actual driving paths; imported route GeoJSON is supported. Navigation links hand off to Google Maps. Live navigation integration and background alerts are not implemented.
 
 ## Quick start
 
@@ -18,7 +18,7 @@ Requires Python 3 and Node.js 22 or newer. No npm installation or API keys neede
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open http://localhost:8000. Use the distance slider and category selector to explore the demo, choose a marker to highlight it, or import your own authorized route and marker GeoJSON.
+Open http://localhost:8000. Place an authorized app-ready GeoJSON export at `data/local/texas_markers_app.geojson`, or import it using the data options. The data is excluded from Git. Near me requires permission and a secure context; location is not uploaded or persisted. Preferences and saved marker IDs live in browser-local storage.
 
 Run tests:
 
@@ -33,6 +33,7 @@ python3 -m unittest discover -s tests -p 'test_*.py'
 src/geo.js      Route proximity and ranking
 src/imports.js  GeoJSON validation and normalization
 src/demo.js     Clearly labeled fictional test data
+src/discovery.js Interest matching, avoidance and discovery ordering
 src/app.js      Application behavior and route preview
 src/style.css  Responsive visual design
 tests/         Automated unit tests
@@ -47,7 +48,7 @@ See [data sources](docs/data-sources.md) and [roadmap](docs/roadmap.md). Officia
 
 ## Statewide Texas data pipeline
 
-See the [statewide import guide](docs/texas-import.md). The metadata-only importer validates complete authorized statewide snapshots, reports missing and conflicting records, and creates an SQLite RTree index for geographic queries. It exports app-ready GeoJSON with direct Atlas record links. The private December 30, 2026 source audit reconciles 17,380 official Atlas catalog records across 254 counties, with 16,127 locations indexed. See [source audit](docs/data-audit-2026-12-30.md). Raw data and the private database are not bundled. Topic inclusion/exclusion and the Family Discovery preset use existing official subject labels, not AI inference or age ratings.
+See the [statewide import guide](docs/texas-import.md). The metadata-only importer validates complete authorized statewide snapshots, reports missing and conflicting records, and creates an SQLite RTree index for geographic queries. It exports app-ready GeoJSON with direct Atlas record links. The private December 30, 2026 source audit reconciles 17,380 official Atlas catalog records across 254 counties, with 16,127 locations indexed. See [source audit](docs/data-audit-2026-12-30.md). Raw data and the private database are not bundled. Interest categories map to official source topics. Family outing enables independent cemetery and difficult-history filters, which are best-effort and not age ratings.
 
 ## Development
 
