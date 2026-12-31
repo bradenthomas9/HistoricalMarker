@@ -16,6 +16,12 @@
 - Clear route and distance estimates, provider attribution and approximate fallback. A representative Tyler–Nacogdoches road route and waypoint URL were manually checked.
 - Responsive navigation controls, stable saved marker IDs and more automated tests.
 
+## 0.5 and 0.6 — Foreground drive companion
+
+- Private text import, short readings, optional full narration and local history replace the field journal.
+- Start routes at the current position with explicit sharing controls. County outlines, selectable points and a highlighted reading provide map context.
+- Test Dallas–Waco and Waco–Nacogdoches in both directions against the packaged geometry. Use the browser voice fallback on devices that cannot run neural voices.
+
 ## 1.0 — Public portfolio release
 - Confirm data distribution permission and select a production-supported routing provider.
 - Test multiple representative routes and on actual iPhone/laptop; add accurate driving detour/time estimates, real road basemap, data refresh and accessibility validation.

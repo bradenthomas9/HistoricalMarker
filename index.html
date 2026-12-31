@@ -1,26 +1,244 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#152e26"><title>HistoryRoute | Texas</title><link rel="stylesheet" href="./src/style.css"></head>
-<body data-region="pine"><header class="mast"><a href="./" class="brand"><span class="brand-seal" aria-hidden="true"></span><span class="brand-name">HistoryRoute<small>TEXAS FIELD ATLAS</small></span></a><div class="header-actions"><button id="saved-tab" class="saved-tab">Saved <span id="saved-count">0</span></button></div></header>
-<main><section class="hero" aria-label="Regional landscape">
-<div class="hero-inner"><div class="region-control"><label for="region-select">Landscape</label><select id="region-select" aria-label="Landscape"></select></div><h1 id="region-tag">Piney Woods</h1><p id="region-ecology" class="region-ecology">East Texas forests</p><div class="plant-name" id="plant-name">Longleaf pine</div><i id="plant-latin">Pinus palustris</i><button id="field-open" class="field-open">Open field note <span aria-hidden="true">+</span></button></div>
-<div class="hero-art" role="img" id="hero-art" aria-label="Original illustration of longleaf pine"></div><div class="palette" id="palette" aria-hidden="true"></div>
-</section>
-<section class="field-note" id="field-note" hidden aria-label="Regional botanical field note"><div class="field-heading"><h2 id="field-title"></h2><button id="field-close" class="text-btn">Close</button></div><p id="plant-fact"></p><div class="field-context"><h3>Land & people</h3><p id="plant-context"></p><div id="plant-sources" class="source-links"></div></div><div class="field-marker" id="field-marker"></div><div class="field-actions"><button id="field-interests" class="action">Explore related topics</button></div><p class="subtle">Original illustration · Not a plant identification guide. The landscape selection is a broad artistic lens, not a precise ecological boundary.</p></section>
-<section class="trip" aria-label="Explore Texas"><div class="tabs"><button id="route-tab" aria-pressed="true">Along a route</button><button id="state-tab" aria-pressed="false">Explore Texas</button><button id="nearby-tab" aria-pressed="false">Near me</button></div><div id="route-fields" class="route-fields"><label>From<select id="origin"></select></label><label>To<select id="destination"></select></label><button id="swap" title="Swap origin and destination" aria-label="Swap origin and destination">⇄</button></div><div id="nearby-fields" hidden><button id="locate" class="action-primary">Use my location</button><p class="subtle" id="location-status">Your location stays in this browser. Use while parked or as a passenger.</p></div><div id="county-fields" hidden><label>County<select id="county"><option value="">All counties</option></select></label></div><p id="read-status" class="subtle" role="status">Loading Atlas readings…</p><article id="story" hidden>
-<div class="marker-meta" id="place"></div>
-<h2 id="story-title"></h2>
-<p id="excerpt"></p>
-<div class="actions"><button class="action-primary" id="listen">Listen</button><button class="action" id="surprise">Surprise me</button><button class="action" id="keep">Save</button></div>
-<details id="deep"><summary>Tell me more</summary>
-<p id="inscription"></p><div class="actions"><button id="long-read" class="action">Listen to full text</button><a class="action" id="atlas" target="_blank" rel="noopener noreferrer">Texas Historical Commission</a><a class="action" id="navigate" target="_blank" rel="noopener noreferrer">Directions</a></div></details>
-<div id="drive-tools"><button id="drive" class="action">Start drive</button><p class="subtle">Set up while parked. Switching apps or locking your screen ends the drive. GPS stays on this device. Hear nearby matches at most once every three minutes.</p></div>
-<div id="drive-status" role="status"></div>
-</article><div class="route-bottom"><span id="route-note" role="status">Approximate route corridor, not driving directions.</span><a id="open-trip" target="_blank" rel="noopener noreferrer">Open route in Maps</a></div>
-<div id="road-controls"><button id="road-route" class="action-primary">Calculate road route</button><a href="#results-title" class="action" id="jump-results">See markers</a><p class="subtle">Route preview sends selected city centers to the public <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener noreferrer">OSRM service</a>. The provider logs road requests. No GPS location is sent. Availability is not guaranteed.</p><p id="road-credit" class="subtle" hidden>Routing: OSRM / <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> · <a id="fix-map" href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">Fix the map</a>. Distance to a marker is straight-line proximity, not detour time.</p></div>
-<details id="trip-brief" class="trip-brief" hidden><summary>Trip stops <span id="trip-count" class="subtle">0 / 3 stops</span></summary><div id="trip-stops"></div><div id="trip-actions" class="actions"></div><p class="subtle">Add up to three markers from the results, then open that trip in Maps. Confirm access before departing.</p></details>
-<div id="radius-fields" class="radius"><label for="radius">Search distance <strong id="radius-value">5 mi</strong></label><input id="radius" type="range" min="1" max="30" value="5"></div></section>
-<details class="preferences" id="preferences-panel"><summary class="filter-summary">Interests & filters <span id="filter-count"></span></summary><div class="section-head"><h2>Explore your interests</h2><button id="clear" class="text-btn">Clear interests</button></div><div id="interests" class="chips"></div><div class="avoid"><label><input type="checkbox" id="hide-cemeteries" checked> Hide cemeteries</label><label><input type="checkbox" id="hide-difficult"> Hide difficult history</label><button id="family-mode" aria-pressed="false">Family outing</button></div><p class="subtle">Filters use recorded topics, not age ratings. Difficult history is a best-effort filter.</p><label class="search-label" for="search">Find a place or subject</label><input id="search" type="search" placeholder="Railroads, architecture, Caddo…"></details>
-<section class="discovery"><div id="map-wrap" class="map-wrap"><canvas id="map" aria-label="Approximate route and matching marker locations"></canvas><div class="map-label"><span>● Markers</span><span id="map-mode-label">Planning line · no road basemap</span></div></div><div class="finds"><div class="section-head"><div><h2 id="results-title">Historical markers</h2><p id="result-count" class="subtle" role="status">Loading Texas marker records…</p></div><label class="sort-label">Sort<select id="sort"><option value="recommended">Interest match</option><option value="route" selected>Route order</option><option value="nearest">Nearest corridor</option></select></label></div><div class="marker-list" id="results"></div><button id="more" class="more" hidden>Show more places</button></div></section>
-<details class="data-panel"><summary>Data & route options</summary><p id="data-status" role="status">Loading marker records.</p><div class="file-actions"><label class="file-button">Import route GeoJSON<input id="route-file" type="file" accept=".json,.geojson,application/json"></label><label class="file-button">Import marker GeoJSON<input id="marker-file" type="file" accept=".json,.geojson,application/json"></label></div><p>Original marker records are credited to the <a href="https://atlas.thc.texas.gov/" target="_blank" rel="noopener noreferrer">Texas Historical Commission · Texas Historic Sites Atlas</a>. Coordinates and access information can be outdated; confirm before visiting. Excerpts and inscriptions come from the Atlas. Historical wording may be sensitive or outdated.</p></details>
-
-</main><footer>HistoryRoute · Texas historical marker discovery <span>Plan before driving.</span></footer>
-<script type="module" src="./src/app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#152e26" />
+    <title>HistoryRoute | Texas</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body data-region="pine">
+    <header class="mast">
+      <a href="./" class="brand"
+        ><span class="brand-seal" aria-hidden="true"></span
+        ><span class="brand-name">HistoryRoute<small>TEXAS FIELD ATLAS</small></span></a
+      >
+      <div class="header-actions">
+        <button id="saved-tab" class="saved-tab">Saved <span id="saved-count">0</span></button>
+      </div>
+    </header>
+    <main>
+      <section class="hero" aria-label="Regional landscape">
+        <div class="hero-inner">
+          <span class="eyebrow">Texas landscape</span>
+          <h1 id="region-tag">Piney Woods</h1>
+          <p id="region-ecology" class="region-ecology">East Texas forests</p>
+          <div class="plant-name" id="plant-name">Longleaf pine</div>
+          <i id="plant-latin">Pinus palustris</i
+          ><button id="field-open" class="field-open">
+            Field note <span aria-hidden="true">+</span>
+          </button>
+        </div>
+        <div
+          class="hero-art"
+          role="img"
+          id="hero-art"
+          aria-label="Original illustration of longleaf pine"
+        ></div>
+        <div class="palette" id="palette" aria-hidden="true"></div>
+      </section>
+      <section class="field-note" id="field-note" hidden aria-label="Regional botanical field note">
+        <div class="field-heading">
+          <h2 id="field-title"></h2>
+          <button id="field-close" class="text-btn">Close</button>
+        </div>
+        <div class="region-control">
+          <label for="region-select">Landscape</label
+          ><select id="region-select" aria-label="Landscape"></select>
+        </div>
+        <p id="plant-fact"></p>
+        <div class="field-context">
+          <h3>Land & people</h3>
+          <p id="plant-context"></p>
+          <div id="plant-sources" class="source-links"></div>
+        </div>
+        <div class="field-marker" id="field-marker"></div>
+        <div class="field-actions">
+          <button id="field-interests" class="action">Explore related topics</button>
+        </div>
+        <p class="subtle">
+          Original illustration · Not a plant identification guide. The landscape selection is a broad
+          artistic lens, not a precise ecological boundary.
+        </p>
+      </section>
+      <section class="trip" aria-label="Explore Texas">
+        <div class="tabs">
+          <button id="route-tab" aria-pressed="true">Along a route</button
+          ><button id="state-tab" aria-pressed="false">Explore Texas</button
+          ><button id="nearby-tab" aria-pressed="false">Near me</button>
+        </div>
+        <div id="route-fields" class="route-fields">
+          <label
+            >From<select id="origin">
+              <option value="gps">My location</option>
+            </select></label
+          ><label>To<select id="destination"></select></label
+          ><button
+            id="swap"
+            title="Swap origin and destination"
+            aria-label="Swap origin and destination"
+          >
+            ⇄
+          </button>
+        </div>
+        <div id="nearby-fields" hidden>
+          <button id="locate" class="action-primary">Use my location</button>
+          <p class="subtle" id="location-status">
+            Your location stays in this browser. Use while parked or as a passenger.
+          </p>
+        </div>
+        <div id="county-fields" hidden>
+          <label
+            >County<select id="county">
+              <option value="">All counties</option>
+            </select></label
+          >
+        </div>
+        <div id="route-actions">
+          <button class="text-btn" id="here">Use my location</button
+          ><span role="status" id="gps-status"></span>
+        </div>
+        <div class="route-bottom">
+          <span id="route-note" role="status"></span
+          ><a id="open-trip" target="_blank" rel="noopener noreferrer">Open in Maps</a>
+        </div>
+        <div id="road-controls">
+          <button id="road-route" class="action-primary">Get road route</button
+          ><span class="subtle" id="road-consent">Sends both cities to OSRM.</span
+          ><span id="road-credit" class="subtle" hidden
+            >OSRM · ©
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"
+              >OpenStreetMap contributors</a
+            ></span
+          >
+        </div>
+        <p id="read-status" class="subtle" role="status">Loading Atlas readings…</p>
+        <article id="story" hidden>
+          <div class="marker-meta" id="place"></div>
+          <h2 id="story-title"></h2>
+          <p id="excerpt"></p>
+          <div class="actions">
+            <button class="action-primary" id="listen">Listen</button
+            ><select id="voice" aria-label="Narrator">
+              <optgroup label="Piper">
+                <option value="piper-ryan">Ryan</option>
+                <option value="piper-lessac">Lessac</option>
+              </optgroup>
+              <optgroup label="Kokoro">
+                <option value="af_heart">Heart</option>
+                <option value="am_michael">Michael</option>
+                <option value="af_bella">Bella</option>
+                <option value="am_fenrir">Fenrir</option>
+              </optgroup>
+              <option value="device">Device voice</option></select
+            ><button class="action" id="surprise">Surprise me</button
+            ><button class="action" id="keep">Save</button>
+          </div>
+          <p id="voice-status" role="status" class="subtle"></p>
+          <details id="deep">
+            <summary>Tell me more</summary>
+            <p id="inscription"></p>
+            <div class="actions">
+              <button id="long-read" class="action">Listen to full text</button
+              ><a class="action" id="atlas" target="_blank" rel="noopener noreferrer"
+                >Texas Historical Commission</a
+              ><a class="action" id="navigate" target="_blank" rel="noopener noreferrer">Directions</a>
+            </div>
+          </details>
+          <div id="drive-tools">
+            <button id="drive" class="action">Start drive</button>
+            <p class="subtle">Start while parked. Keep the screen on and this page open.</p>
+          </div>
+          <div id="drive-status" role="status"></div>
+        </article>
+        <details id="trip-brief" class="trip-brief" hidden>
+          <summary>Trip stops <span id="trip-count" class="subtle">0 / 3 stops</span></summary>
+          <div id="trip-stops"></div>
+          <div id="trip-actions" class="actions"></div>
+          <p class="subtle">
+            Add up to three markers from the results, then open that trip in Maps. Confirm access before
+            departing.
+          </p>
+        </details>
+        <div id="radius-fields" class="radius">
+          <label for="radius">Search distance <strong id="radius-value">5 mi</strong></label
+          ><input id="radius" type="range" min="1" max="30" value="5" />
+        </div>
+      </section>
+      <details class="preferences" id="preferences-panel">
+        <summary class="filter-summary">Interests <span id="filter-count"></span></summary>
+        <div class="section-head">
+          <h2>Explore your interests</h2>
+          <button id="clear" class="text-btn">Clear interests</button>
+        </div>
+        <div id="interests" class="chips"></div>
+        <div class="avoid">
+          <label><input type="checkbox" id="hide-cemeteries" checked /> Skip cemeteries</label
+          ><label><input type="checkbox" id="hide-difficult" /> Skip fatal events</label>
+        </div>
+        <label class="search-label" for="search">Find a place or subject</label
+        ><input id="search" type="search" placeholder="Railroads, architecture, Caddo…" />
+      </details>
+      <section class="discovery">
+        <div id="map-wrap" class="map-wrap">
+          <canvas id="map" aria-label="Approximate route and matching marker locations"></canvas>
+          <div class="map-label">
+            <span>Tap a marker</span><span id="map-mode-label">Road overview</span>
+          </div>
+        </div>
+        <div class="finds">
+          <div class="section-head">
+            <div>
+              <h2 id="results-title">Historical markers</h2>
+              <p id="result-count" class="subtle" role="status">Loading Texas marker records…</p>
+            </div>
+            <label class="sort-label"
+              >Sort<select id="sort">
+                <option value="recommended">Interest match</option>
+                <option value="route" selected>Route order</option>
+                <option value="nearest">Nearest corridor</option>
+              </select></label
+            >
+          </div>
+          <div class="marker-list" id="results"></div>
+          <button id="more" class="more" hidden>Show more places</button>
+        </div>
+      </section>
+      <details class="data-panel">
+        <summary>Sources & imports</summary>
+        <p>
+          Route requests send the selected endpoints to
+          <a href="https://routing.openstreetmap.de/about.html">OSRM</a>, which logs requests. Drive
+          tracking stays local. Route times exclude stops and traffic.
+          <a href="https://www.openstreetmap.org/fixthemap">Fix the map</a>. Voices by
+          <a href="https://huggingface.co/rhasspy/piper-voices">Piper</a> and
+          <a href="https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX">Kokoro</a>. Files load
+          from Hugging Face and jsDelivr.
+        </p>
+        <p id="data-status" role="status">Loading marker records.</p>
+        <div class="file-actions">
+          <label class="file-button"
+            >Import route GeoJSON<input
+              id="route-file"
+              type="file"
+              accept=".json,.geojson,application/json" /></label
+          ><label class="file-button"
+            >Import marker GeoJSON<input
+              id="marker-file"
+              type="file"
+              accept=".json,.geojson,application/json"
+          /></label>
+        </div>
+        <p>
+          County outlines and original marker records are credited to the
+          <a href="https://atlas.thc.texas.gov/" target="_blank" rel="noopener noreferrer"
+            >Texas Historical Commission · Texas Historic Sites Atlas</a
+          >. Coordinates and access information can be outdated; confirm before visiting. Excerpts and
+          inscriptions come from the Atlas. Historical wording may be sensitive or outdated.
+        </p>
+      </details>
+    </main>
+    <footer>HistoryRoute · Texas historical marker discovery <span>Plan before driving.</span></footer>
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
