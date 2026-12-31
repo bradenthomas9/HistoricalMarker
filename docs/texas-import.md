@@ -70,3 +70,14 @@ Use an indexed spatial join (ST_Intersects on the county polygons) to assign COU
     python -m scripts.texas_markers import --mapping data/atlas-mapping.json --input data/local/texas_joined_metadata.geojson --database data/local/texas_verified.sqlite --retrieved-date YYYY-MM-DD --county-reference data/local/county_reference.txt --confirm-authorized-use
 
 The join keeps every Atlas catalog record, excludes unresolved geometries from map matching without deleting catalog records, and never copies MarkerText or photographs. The normalized mapping is verified against the actual tabular fields. The initial snapshot is documented in [the aggregate source audit](data-audit-2026-12-30.md); the private source files and database must not be committed to the public repository.
+
+## Optional private reading and map layers
+
+After completing the statewide metadata import, place the authorized single-CSV Atlas ZIP at `data/raw/atlas_historical_marker_export.download`. The input files and outputs below belong in the ignored directories. Serve these files only in an authorized private installation.
+
+```bash
+python3 -m scripts.inscriptions
+ogr2ogr -f GeoJSON -select CNTY_NM -lco COORDINATE_PRECISION=4 -simplify 0.004 data/local/counties.json data/raw/texas_counties.geojson
+```
+
+The reader matches inscriptions by verified Atlas ID. The optional county background uses simplified outlines. Without a local marker layer the app displays the eight-stop sample. A manual marker import replaces that sample and clears the paired readings.

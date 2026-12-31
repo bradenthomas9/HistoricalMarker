@@ -24,7 +24,7 @@ The core identity should be recognizable across all seven artistic landscape len
 
 | Core release | Secondary discovery | Outside this product |
 | --- | --- | --- |
-| Real road-route planning and proximity; topic and independent avoidance filters; official marker records; nearby search; directions handoff; saved places | Regional botanical notes, cultural context, and a saved field journal | Building a full navigation engine, remote-sensing analysis, plant identification, social feeds, invented historical narratives, and speculative site locations |
+| Real road-route planning and proximity; topic and independent avoidance filters; official marker records; nearby search; directions handoff; saved places | Optional regional botanical notes and cultural context | Building a full navigation engine, remote-sensing analysis, plant identification, social feeds, invented historical narratives, and speculative site locations |
 
 A route map must distinguish actual road geometry from an approximate planning line. Marker distance to a route is not automatically a driving detour; estimates of added time require separate routing calculations. Marker proximity alone does not confirm safe stopping or site access.
 

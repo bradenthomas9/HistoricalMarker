@@ -1,3 +1,4 @@
+import { sampleTrip } from './sample.js';
 import { countyShapes, plotRoute } from './atlas-map.js';
 import { roads } from './roads.js';
 import { sensitiveText } from './stories.js';
@@ -776,13 +777,14 @@ new ResizeObserver(() => {
 }).observe($('map'));
 updateRoute();
 const initialMarkerGeneration = markerGeneration;
+let usingSample = false;
 fetch('./data/local/texas_markers_app.geojson')
   .then((r) => {
     if (!r.ok) throw Error('No local data');
     return r.json();
   })
   .then((data) => {
-    if (markerGeneration !== initialMarkerGeneration) return;
+    if (usingSample || markerGeneration !== initialMarkerGeneration) return;
     const markers = readMarkers(data);
     setMarkers(markers);
     $('data-status').textContent =
@@ -790,10 +792,14 @@ fetch('./data/local/texas_markers_app.geojson')
       ' mapped Texas Historical Commission records. Source snapshot: December 2026. Unresolved locations excluded.';
   })
   .catch(() => {
-    if (markerGeneration !== initialMarkerGeneration) return;
-    $('data-status').textContent =
-      'No local dataset installed. Import an authorized marker GeoJSON file.';
-    render();
+    if (usingSample || markerGeneration !== initialMarkerGeneration) return;
+    const sample = sampleTrip();
+    usingSample = true;
+    inscriptions = sample.readings;
+    $('read-status').hidden = false;
+    $('read-status').textContent = 'Eight-stop demo · Try Dallas to Waco or Waco to Nacogdoches.';
+    $('data-status').textContent = 'Sample points are approximate. Readings summarize individual Atlas records. Import your own GeoJSON to change the dataset.';
+    setMarkers(sample.markers);
   });
 fetch('./data/local/inscriptions.json')
   .then((response) => {
@@ -801,13 +807,13 @@ fetch('./data/local/inscriptions.json')
     return response.json();
   })
   .then((data) => {
-    if (markerGeneration !== initialMarkerGeneration) return;
+    if (usingSample || markerGeneration !== initialMarkerGeneration) return;
     $('read-status').hidden = true;
     inscriptions = data;
     render();
   })
   .catch(() => {
-    if (markerGeneration === initialMarkerGeneration)
+    if (!usingSample && markerGeneration === initialMarkerGeneration)
       $('read-status').textContent =
         'No local readings loaded. Open an Atlas record for the original text.';
   });

@@ -1,81 +1,61 @@
-# HistoricalMarker
+# HistoryRoute
 
-*HistoryRoute · Texas field atlas*
+**A Texas road companion by Braden Thomas** · [Run the demo](#run-the-demo) · [Data audit](docs/data-audit-2026-12-30.md) · [Test runs](https://github.com/bradenthomas9/HistoricalMarker/actions)
 
-Discover the people, places and events along your Texas travels.
+I’ve driven Dallas to Waco enough times to know the exits. I wanted to know what I was passing.
 
-HistoryRoute is a portfolio project exploring geospatial queries, thoughtful interface design, and responsible public historical data integration.
+HistoryRoute finds historical markers along a drive and reads a short passage when you get close. Pick a subject, let the app surprise you, or open the original Texas Historical Commission record when you stop.
 
-## Status
+![Seven regional botanical illustrations and a pinecone and cactus plate in the HistoryRoute field atlas](assets/texas-botanical-atlas.webp)
 
-### 0.6 · Texas on the road
+*The landscape changes with the route. The regional artwork follows the selected marker while browsing and the GPS position during a drive.*
 
-Choose **Waco to Nacogdoches**. Tap a point on the county map, or use **Surprise me** for an unheard excerpt. **Listen** plays the opening. **Tell me more** reveals the rest of the inscription, the Atlas link and directions.
+## Run the demo
 
-**Use my location** requests one GPS fix. Calculating a route from it sends that starting point and the destination to the public OSRM service, which logs requests. Opening Google Maps shares the selected trip with Google. **Near me** and drive tracking use local distances. No location history is written to browser storage.
-
-**Start drive** monitors the foreground page for filtered markers within 1.5 miles. Automatic readings are spaced at least three minutes apart. Set up while parked and keep the page visible. The app requests a screen wake lock when supported. Switching apps ends the session. Filters for cemeteries and fatal events use keywords and can miss records.
-
-**Narration** runs in a worker with [Piper](https://huggingface.co/rhasspy/piper-voices) or [Kokoro](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX). First use downloads model and runtime files from Hugging Face and jsDelivr. Use Wi-Fi and allow time for the first reading. Speech synthesis speed depends on your device. Device voice is available without these downloads.
-
-The owner-only site pairs 14,965 readings with 16,127 mapped markers. To prepare readings with authorized data, first complete the metadata import. Put the original single-CSV Atlas ZIP at `data/raw/atlas_historical_marker_export.download` and run `python -m scripts.inscriptions`. Keep both the input and `data/local/inscriptions.json` private.
-
-### Coverage
-
-The planner includes 29 Texas cities, three optional stops, Google Maps handoff and seven illustrated regional themes. The landscape reflects the selected marker or foreground GPS position using approximate boundaries.
-
-Road geometry for Dallas–Waco and Waco–Nacogdoches in both directions comes from simplified OSRM snapshots, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL. Other trips need an explicit request to the [public service](https://routing.openstreetmap.de/about.html) or imported route GeoJSON. Route duration excludes stops and traffic. Map distances are proximity estimates. The browser does not track another navigation app.
-
-## Quick start
-
-Requires Python 3 and Node.js 22 or newer. No npm installation or API keys needed.
+[Download the project ZIP](https://github.com/bradenthomas9/HistoricalMarker/archive/refs/heads/main.zip), extract it, and run this command in the folder containing `index.html` with Python 3 installed.
 
 ```bash
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open http://localhost:8000. Place an authorized app-ready GeoJSON export at `data/local/texas_markers_app.geojson`, or import it using the data options. The data is excluded from Git. Near me requires permission and a secure context; location is not uploaded or persisted. Preferences, last supported city pair, saved places and heard IDs stay in that browser. The optional private county layer is prepared from the Texas Historical Commission boundary file in the [import guide](docs/texas-import.md).
+Open [localhost:8000](http://localhost:8000). The public build includes eight original summaries with links to their Atlas records. No API key or package installation is required.
 
-```bash
-ogr2ogr -f GeoJSON -select CNTY_NM -lco COORDINATE_PRECISION=4 -simplify 0.004 data/local/counties.json data/raw/texas_counties.geojson
-```
+| Drive | Try it |
+| --- | --- |
+| Dallas → Waco | Choose **Railroads & industry** to see how a depot or a river crossing shaped a town. |
+| Waco → Nacogdoches | Select **Frankston Railroad Depot** to learn why a letter and a train ticket once used different names for the same place. |
 
-Run tests:
+**Listen** reads a short selection. **Tell me more** opens the remainder when available. **Surprise me** favors places you haven’t heard. On the first listen, Piper or Kokoro downloads voice files from Hugging Face and jsDelivr. Choose **Device voice** to skip those downloads.
+
+## Engineering
+
+| Component | Approach |
+| --- | --- |
+| [Texas data pipeline](docs/texas-import.md) | Python joins catalog records to GIS points by Atlas ID. County checks and a SQLite RTree index support the statewide audit. |
+| [Route search](src/routing.js) | A spatial index reduces nearby segment comparisons. Each result has a distance along the route and a straight-line distance from it. |
+| [Interactive map](src/atlas-map.js) | Canvas plots the route and selectable markers. The private installation adds county outlines. |
+| [Drive mode](src/reader.js) | Browser GPS checks for unheard matches within 1.5 miles. Automatic readings are spaced at least three minutes apart. |
+| [Narration](src/narrator-worker.js) | A worker runs [Piper](https://huggingface.co/rhasspy/piper-voices) or [Kokoro](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) locally. Saved places, preferences and heard IDs stay in the browser. |
+
+## Coverage and sources
+
+The [December 2026 audit](docs/data-audit-2026-12-30.md) reconciled 17,380 catalog entries across all 254 Texas counties. The private installation includes **16,127 mapped markers** and **14,965 readings**. The statewide files and inscriptions stay out of this repository. The public demo uses approximate sample points and summaries based on individual [Texas Historic Sites Atlas](https://atlas.thc.texas.gov/) records.
+
+The two example drives include road geometry in both directions from OSRM, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL. Other routes between the 29 supported cities require an explicit [OSRM request](https://routing.openstreetmap.de/about.html) or imported GeoJSON. Estimates exclude traffic and stops.
+
+## Location and limits
+
+Set up while parked. GPS requires permission and a secure context such as localhost or HTTPS. **Near me** and drive tracking calculate distances locally. **Route from my location** sends the starting coordinates and destination to OSRM, which logs requests. **Open in Maps** shares the selected trip with Google. Switching apps ends the foreground drive session.
+
+Check directions and access before visiting. Route proximity does not measure driving detour time. The regional themes are approximate. Physical iPhone road testing remains open.
+
+## Verification
+
+Run with Node.js 22 or newer and Python 3.
 
 ```bash
 npm test
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
-## Architecture
-
-```
-src/geo.js      Route proximity and ranking
-src/imports.js  GeoJSON validation and normalization
-src/demo.js     Clearly labeled fictional test data
-src/discovery.js Interest matching, avoidance and discovery ordering
-src/fieldguide.js Sourced regional plant notes and visual lenses
-src/routing.js  Opt-in OSRM road geometry and indexed proximity search
-src/trip.js     Stable saved IDs and waypoint handoff
-assets/         Original botanical print atlas
-src/app.js      Application behavior and route preview
-src/style.css  Responsive visual design
-tests/         Automated unit tests
-docs/          Project decisions, sources and workflow
-```
-
-All coordinates use WGS84 longitude, latitude. The regional segment projection is not intended for polar or antimeridian-crossing routes. Imported files remain in browser memory; no backend or analytics are configured.
-
-## Data sources and roadmap
-
-See [data sources](docs/data-sources.md), [regional design](docs/regional-design.md), [product identity](docs/product-identity.md), and [roadmap](docs/roadmap.md). Official marker reuse terms and production routing services must be confirmed before release.
-
-## Statewide Texas data pipeline
-
-See the [statewide import guide](docs/texas-import.md). The metadata-only importer validates complete authorized statewide snapshots, reports missing and conflicting records, and creates an SQLite RTree index for geographic queries. It exports app-ready GeoJSON with direct Atlas record links. The private December 30, 2026 source audit reconciles 17,380 official Atlas catalog records across 254 counties, with 16,127 locations indexed. See [source audit](docs/data-audit-2026-12-30.md). Raw data and the private database are not bundled. Interest categories map to official source topics. Family outing enables independent cemetery and difficult-history filters, which are best-effort and not age ratings.
-
-## Development
-
-Use feature branches, small descriptive commits, and pull requests with verification. See [contributing](CONTRIBUTING.md).
-
-The repository is public, but the code license has not yet been selected by the project owner. Third-party maps and historical data need their own independent permissions.
+[Release notes](CHANGELOG.md) · [Regional design](docs/regional-design.md) · [Data setup](docs/texas-import.md) · [Contributing](CONTRIBUTING.md)
