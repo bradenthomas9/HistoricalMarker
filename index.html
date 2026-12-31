@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3eb">
+  <meta name="description" content="Explore the history surrounding your route.">
+  <title>HistoryRoute — Take the scenic past</title>
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <header class="header">
+    <a class="wordmark" href="./" aria-label="HistoryRoute home"><span class="brand-icon">H</span> HistoryRoute</a>
+    <span class="edition">Prototype · v0.1</span>
+  </header>
+  <main>
+    <section class="intro">
+      <p class="eyebrow">THE HISTORY BETWEEN HERE AND THERE</p>
+      <h1>Take the scenic past.</h1>
+      <p>Find stories along your journey.</p>
+    </section>
+    <section class="workspace" aria-label="Route explorer">
+      <div class="map-panel">
+        <div class="map-top"><div><p class="eyebrow">ROUTE OVERVIEW</p><h2 id="route-label">Dallas to Austin</h2><p id="route-info" class="muted">Illustrative Texas route</p></div><span class="status" id="route-status">Demo line</span></div>
+        <canvas id="map" aria-label="Geographic route overview showing marker positions. All results are also listed beside the map."></canvas>
+        <div class="map-legend"><span><i class="line-swatch"></i> Route</span><span><i class="dot-swatch"></i> Matching marker</span><span class="muted">Geographic preview · no road basemap</span></div>
+      </div>
+      <aside class="discover">
+        <div class="discover-heading"><div><p class="eyebrow">EXPLORE THE WAY</p><h2>Along your route</h2></div><div id="count" class="count" aria-live="polite">0</div></div>
+        <div class="controls">
+          <label for="radius">Distance from route <strong id="radius-value">5 mi</strong></label>
+          <input type="range" id="radius" min="1" max="30" step="1" value="5">
+          <div class="scale"><span>1 mi</span><span>30 mi</span></div>
+          <label for="category">Historical interests</label>
+          <select id="category"><option value="all">All categories</option></select>
+        </div>
+        <div id="results" class="results" aria-live="polite"></div>
+      </aside>
+    </section>
+    <section class="data-panel">
+      <div><h2>Bring your own route & markers</h2><p class="muted">Import GeoJSON files to explore a real route and marker collection from authorized sources.</p></div>
+      <div class="file-actions">
+        <label class="file-button">Import route<input id="route-file" type="file" accept=".json,.geojson,application/json,application/geo+json"></label>
+        <label class="file-button">Import markers<input id="marker-file" type="file" accept=".json,.geojson,application/json,application/geo+json"></label>
+        <button id="reset" type="button">Reset demo</button>
+      </div>
+      <p id="messages" role="status">Demo route and fabricated marker records are displayed. Distances are estimates of straight-line proximity, not driving time.</p>
+    </section>
+    <footer>HistoryRoute · Built for curious travelers. <a href="https://atlas.thc.texas.gov/" target="_blank" rel="noopener noreferrer">Texas Historic Sites Atlas ↗</a></footer>
+  </main>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
