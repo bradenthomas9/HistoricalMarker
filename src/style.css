@@ -1749,3 +1749,299 @@ button:disabled {
     font-size: 0.88rem;
   }
 }
+
+/* Each pin has a full touch target. The symbol inside stays small so roads remain visible. */
+.route-surface {
+  position: relative;
+}
+#route-pins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.route-pin {
+  position: absolute;
+  translate: -50% -50%;
+  pointer-events: auto;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: none;
+  padding: 0;
+  font: 800 13px/1 system-ui;
+  color: var(--deep);
+  isolation: isolate;
+  border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+}
+.route-pin::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 32px;
+  height: 32px;
+  background: var(--accent);
+  border: 2px solid var(--deep);
+  border-radius: 50%;
+  box-shadow: 0 2px 5px #0006;
+  transition: transform 0.16s ease;
+}
+.route-pin:empty::before {
+  width: 15px;
+  height: 15px;
+  background: var(--bloom);
+}
+.route-pin.is-saved::before {
+  border-color: var(--ink);
+}
+.route-pin.is-current::before {
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 0 6px #0004;
+}
+.route-pin:is(:active, :focus-visible)::before {
+  transform: scale(1.14);
+}
+.open-marker {
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  border: none;
+  background: none;
+  color: inherit;
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+}
+@media (hover: hover) {
+  .route-pin:hover::before {
+    transform: scale(1.12);
+  }
+  .open-marker:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+html:has(#peek[open]) {
+  overflow: hidden;
+}
+html {
+  scrollbar-gutter: stable;
+}
+#peek {
+  padding: 0;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(490px, calc(100% - 30px));
+  max-width: none;
+  max-height: none;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--deep);
+  color: var(--ink);
+  box-shadow: 0 15px 70px #0007;
+}
+#peek::backdrop {
+  background: #080f0c80;
+}
+.peek-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: min(620px, 85dvh);
+}
+.peek-header,
+.peek-actions,
+#peek-pager {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.peek-header {
+  padding: 10px 14px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+#peek-count {
+  white-space: nowrap;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+#peek-pager {
+  flex: 1;
+  min-width: 0;
+  gap: 3px;
+}
+#peek-select {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--accent);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.marker-info {
+  cursor: pointer;
+}
+.marker-info details[open] p {
+  cursor: text;
+}
+#peek.multi .peek-panel {
+  height: min(510px, 72dvh);
+}
+#peek-body {
+  flex: 1 1 auto;
+}
+#peek-directory {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 12px 18px;
+}
+#peek-search {
+  min-height: 46px;
+  width: 100%;
+  font-size: 16px;
+}
+#peek-options {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 3px;
+}
+#peek-options button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 10px;
+  color: var(--ink);
+  font:
+    normal 1.09rem Georgia,
+    serif;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--line);
+}
+#peek-options small {
+  display: block;
+  font: normal 0.77rem system-ui;
+  color: var(--muted);
+  margin-top: 4px;
+}
+#peek-options button:is([aria-current='true'], :hover) {
+  background: var(--card);
+  color: var(--accent);
+}
+@media (max-width: 350px) {
+  #peek-select {
+    font-size: 0.78rem;
+  }
+  .peek-header {
+    padding-inline: 6px;
+  }
+}
+.peek-header button {
+  background: none;
+  color: var(--ink);
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: none;
+  border-radius: 50%;
+  padding: 0;
+  font: normal 30px/1 system-ui;
+}
+.peek-header button:active {
+  background: var(--light);
+}
+#peek-close {
+  margin-left: auto;
+  font-size: 23px;
+  background: var(--deep);
+}
+#peek-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 21px 22px 12px;
+}
+#peek-name {
+  font:
+    normal clamp(1.6rem, 5vw, 2.1rem) / 1.12 Georgia,
+    serif;
+  margin: 9px 0 14px;
+}
+#peek-body p {
+  font:
+    normal 1.1rem/1.52 Georgia,
+    serif;
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+#peek-body summary,
+#peek-source {
+  cursor: pointer;
+  padding: 12px 0;
+  color: var(--accent);
+}
+#peek-source {
+  display: inline-block;
+  font-size: 0.85rem;
+}
+.peek-actions {
+  padding: 14px 18px calc(14px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+.peek-actions > * {
+  min-height: 46px;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 10px 7px;
+  white-space: nowrap;
+}
+#peek-status:not(:empty) {
+  font-size: 0.85rem;
+  color: var(--muted);
+  padding: 6px 20px;
+}
+@media (max-width: 640px) {
+  #peek {
+    inset: auto 0 0;
+    width: 100%;
+    margin: 0;
+    border-radius: 19px 19px 0 0;
+  }
+  .peek-panel {
+    max-height: 72dvh;
+  }
+  .peek-header {
+    padding: 10px;
+    gap: 4px;
+  }
+  .peek-actions {
+    padding-inline: 10px;
+  }
+  .peek-actions > * {
+    font-size: 0.89rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #peek[open] {
+    animation: reveal-card 0.17s ease-out;
+  }
+  @keyframes reveal-card {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+}

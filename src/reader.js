@@ -18,7 +18,7 @@ export function createReader(seen, persist, save, saved, directions, landscape) 
     wake,
     latest;
   function nearbyReading() {
-    if (watcher == null || !latest || audio || Date.now() - last < 180000) return;
+    if ($('peek').open || watcher == null || !latest || audio || Date.now() - last < 180000) return;
     const marker = closestUnheard(pool, seen, latest);
     if (!marker) return;
     last = Date.now();
@@ -40,6 +40,7 @@ export function createReader(seen, persist, save, saved, directions, landscape) 
       synth?.cancel();
       local.stop();
     }
+    $('peek-listen').textContent = 'Listen';
     $('listen').textContent = 'Listen';
     $('long-read').textContent = 'Listen to full text';
   }
@@ -55,23 +56,27 @@ export function createReader(seen, persist, save, saved, directions, landscape) 
     $('drive').textContent = 'Start drive';
     $('drive-status').textContent = message;
   }
-  function play(full = false, intro = '') {
+  function play(full = false, intro = '', preview = null) {
     if (!canSpeak || audio) return stop();
-    const marker = current;
+    const marker = preview || current;
+    const control = $(preview ? 'peek-listen' : full ? 'long-read' : 'listen');
+    const prompt =
+      intro ||
+      marker.name +
+        '. ' +
+        (full ? texts[marker.id] : preview ? $('peek-lead').textContent : $('excerpt').textContent);
     if (voice.value !== 'device') {
       audio = {};
-      $(full ? 'long-read' : 'listen').textContent = 'Stop audio';
+      control.textContent = 'Stop audio';
       local.speak(
-        intro || marker.name + '. ' + (full ? texts[marker.id] : $('excerpt').textContent),
+        prompt,
         () => finished(marker, intro),
         () => endDrive(),
       );
       return;
     }
     if (!synth) return endDrive('Device speech is unavailable.');
-    const chunks = (
-      intro || marker.name + '. ' + (full ? texts[marker.id] : $('excerpt').textContent)
-    ).match(/[\s\S]{1,160}(?:\s|$)|\S{1,160}/g);
+    const chunks = prompt.match(/[\s\S]{1,160}(?:\s|$)|\S{1,160}/g);
     function next() {
       if (!chunks.length) {
         finished(marker, intro);
@@ -88,7 +93,7 @@ export function createReader(seen, persist, save, saved, directions, landscape) 
       };
       synth.speak(line);
     }
-    $(full ? 'long-read' : 'listen').textContent = 'Stop audio';
+    control.textContent = 'Stop audio';
     next();
   }
   function show(marker) {
@@ -170,6 +175,10 @@ export function createReader(seen, persist, save, saved, directions, landscape) 
   });
   return {
     show,
+    stop,
+    mark,
+    canSpeak,
+    preview: (marker, full) => play(full, '', marker),
     update(matches, data, route, nearby) {
       texts = data;
       const next = matches.filter((m) => m.sourceUrl && texts[m.id]);

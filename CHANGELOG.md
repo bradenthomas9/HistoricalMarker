@@ -1,5 +1,11 @@
 # HistoryRoute release notes
 
+
+## 0.6.2 · In-place marker browsing
+
+- Open a map point or list entry without leaving the current scroll position.
+- Browse numbered groups by name or county. Preview a reading, listen or save it from the same card.
+
 ## 0.6.1 · Public portfolio demo
 
 - A fresh clone opens with eight linked historical summaries when the statewide files are absent.

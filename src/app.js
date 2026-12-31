@@ -1,3 +1,4 @@
+import { paintPins, markerPicker } from './marker-picker.js';
 import { sampleTrip } from './sample.js';
 import { countyShapes, plotRoute } from './atlas-map.js';
 import { roads } from './roads.js';
@@ -309,23 +310,30 @@ function renderChips() {
   }
 }
 let counties = [],
-  hits = [],
   activeId,
+  previewId,
   livePoint;
 function mapDraw(markers) {
   if (state.mode !== 'route' || !(state.road || state.external)) return;
-  hits = plotRoute($('map'), {
+  const hits = plotRoute($('map'), {
     route: state.route,
     markers,
     region,
     counties,
-    active: activeId,
+
     labels: state.external
       ? ['Start', 'End']
       : [$('origin').value === 'gps' ? 'You' : $('origin').value, $('destination').value],
     selected: (m) => state.saved.has(m.id) || state.tripStops.has(m.id),
     live: livePoint,
   });
+  paintPins(
+    $('route-pins'),
+    hits,
+    previewId ?? activeId,
+    (m) => state.saved.has(m.id) || state.tripStops.has(m.id),
+    openMarkers,
+  );
 }
 fetch('./data/local/counties.json')
   .then((r) => r.json())
@@ -336,16 +344,6 @@ fetch('./data/local/counties.json')
   .catch(() => {
     /* Optional background for private Atlas installations. */
   });
-$('map').onclick = (e) => {
-  const near = hits
-    .map(({ x, y, m }) => ({ m, d: Math.hypot(e.offsetX - x, e.offsetY - y) }))
-    .filter(({ m, d }) => d < 17 && m.sourceUrl && inscriptions[m.id])
-    .sort((a, b) => a.d - b.d);
-  if (!near.length) return;
-  const index = near.findIndex((row) => row.m.id === activeId);
-  reader.show(near[(index + 1) % near.length].m);
-  $('story').scrollIntoView({ block: 'start' });
-};
 let displayed = [],
   inscriptions = {};
 const reader = createReader(
@@ -371,6 +369,23 @@ const reader = createReader(
     mapDraw(displayed);
   },
 );
+
+const openMarkers = markerPicker({
+  reader,
+  readings: () => inscriptions,
+  directions: directionsUrl,
+  saved: state.saved,
+  highlight: (id) => {
+    previewId = id;
+    mapDraw(displayed);
+  },
+  save: (m) => {
+    if (state.saved.has(m.id)) state.saved.delete(m.id);
+    else state.saved.add(m.id);
+    writeLocal('historyroute.saved', [...state.saved]);
+    render();
+  },
+});
 
 function render() {
   const active = document.activeElement,
@@ -511,9 +526,16 @@ function render() {
       .join(' · ');
     info.append(
       el('div', 'marker-meta', meta),
-      el('h3', '', m.name),
+      el('h3', ''),
       el('p', 'marker-topics', m.category === 'Uncategorized' ? 'No recorded subject' : m.category),
     );
+    const title = button(m.name, 'open-marker', () => openMarkers([{ m }]));
+    title.setAttribute('aria-haspopup', 'dialog');
+    info.querySelector('h3').append(title);
+    info.onclick = (e) => {
+      if (!e.target.closest('button,a,details') && !window.getSelection()?.toString())
+        openMarkers([{ m }]);
+    };
     if (groups.length && state.selected.size)
       info.append(
         el(
@@ -548,13 +570,7 @@ function render() {
     info.append(details);
     const actions = el('div', 'actions');
     if (inscriptions[m.id] && m.sourceUrl)
-      actions.append(
-        button('Hear or read', 'action-primary', () => {
-          reader.show(m);
-          $('story').scrollIntoView({ block: 'start' });
-          $('listen').focus({ preventScroll: true });
-        }),
-      );
+      actions.append(button('Hear or read', 'action-primary', () => openMarkers([{ m }])));
     if (m.sourceUrl) actions.append(link('Atlas record', m.sourceUrl, 'action'));
     actions.append(link('Directions', directionsUrl(m), 'action'));
     const limit = state.limit;
@@ -798,7 +814,8 @@ fetch('./data/local/texas_markers_app.geojson')
     inscriptions = sample.readings;
     $('read-status').hidden = false;
     $('read-status').textContent = 'Eight-stop demo · Try Dallas to Waco or Waco to Nacogdoches.';
-    $('data-status').textContent = 'Sample points are approximate. Readings summarize individual Atlas records. Import your own GeoJSON to change the dataset.';
+    $('data-status').textContent =
+      'Sample points are approximate. Readings summarize individual Atlas records. Import your own GeoJSON to change the dataset.';
     setMarkers(sample.markers);
   });
 fetch('./data/local/inscriptions.json')
