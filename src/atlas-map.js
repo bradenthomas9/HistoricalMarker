@@ -23,7 +23,7 @@ export function countyShapes(collection) {
   });
 }
 
-export function plotRoute(canvas, { route, markers, region, counties, active, labels, selected, live }) {
+export function plotRoute(canvas, { route, markers, region, counties, labels, selected, live }) {
   const w = canvas.clientWidth,
     h = canvas.clientHeight;
   if (!w || !h || !route?.length) return [];
@@ -86,7 +86,7 @@ export function plotRoute(canvas, { route, markers, region, counties, active, la
     const r = ctx.measureText(text).width / 2 + 5;
     if (primary) {
       x = Math.max(r + 4, Math.min(w - r - 4, x));
-      y = y < h / 2 ? y - 18 : y + 18;
+      y = y < h / 2 ? y - 29 : y + 29;
     }
     if (
       !primary &&
@@ -120,23 +120,15 @@ export function plotRoute(canvas, { route, markers, region, counties, active, la
   line(route, 7, paper);
   line(route, 3, gold);
   const hits = [];
-  let focus;
   for (const m of markers) {
     const [x, y] = project(m.coordinates);
     hits.push({ x, y, m });
-    dot(x, y, selected(m) ? 4 : 2.5, selected(m) ? '#fff0bb' : bloom);
-    if (active === m.id) focus = [x, y];
+    dot(x, y, 2, selected(m) ? '#fff0bb' : bloom);
   }
   for (const p of endpoints) {
     const [x, y] = project(p);
     dot(x, y, 6, paper);
     dot(x, y, 4, gold);
-  }
-  if (focus) {
-    dot(...focus, 10, paper);
-    dot(...focus, 8, '#fff1d9');
-    dot(...focus, 5, paper);
-    dot(...focus, 3, bloom);
   }
   if (live) {
     const [x, y] = project(live);

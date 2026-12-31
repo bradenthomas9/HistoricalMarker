@@ -181,9 +181,12 @@
       </details>
       <section class="discovery">
         <div id="map-wrap" class="map-wrap">
-          <canvas id="map" aria-label="Approximate route and matching marker locations"></canvas>
+          <div class="route-surface">
+            <canvas id="map" aria-label="Route and matching historical markers"></canvas>
+            <div id="route-pins" role="group" aria-label="Explore map markers"></div>
+          </div>
           <div class="map-label">
-            <span>Tap a marker</span><span id="map-mode-label">Road overview</span>
+            <span>Tap a dot or number</span><span id="map-mode-label">Road overview</span>
           </div>
         </div>
         <div class="finds">
@@ -233,10 +236,52 @@
           County outlines and original marker records are credited to the
           <a href="https://atlas.thc.texas.gov/" target="_blank" rel="noopener noreferrer"
             >Texas Historical Commission · Texas Historic Sites Atlas</a
-          >. Coordinates and access information can be outdated; confirm before visiting. Demo summaries link to the Atlas. Full inscriptions require a local dataset. Historical wording may be sensitive or outdated.
+          >. Coordinates and access information can be outdated; confirm before visiting. Demo summaries
+          link to the Atlas. Full inscriptions require a local dataset. Historical wording may be
+          sensitive or outdated.
         </p>
       </details>
     </main>
+    <dialog id="peek" aria-labelledby="peek-name">
+      <div class="peek-panel">
+        <div class="peek-header">
+          <span id="peek-count"></span>
+          <div id="peek-pager">
+            <button id="peek-prev" aria-label="Previous marker">‹</button>
+            <button id="peek-select" aria-expanded="false" aria-controls="peek-directory">
+              Browse ⌄
+            </button>
+            <button id="peek-next" aria-label="Next marker">›</button>
+          </div>
+          <button id="peek-close" aria-label="Close marker" autofocus>×</button>
+        </div>
+        <div id="peek-directory" hidden>
+          <input
+            type="search"
+            id="peek-search"
+            placeholder="Find a name or county"
+            aria-label="Search this group"
+          />
+          <div id="peek-options"></div>
+        </div>
+        <div id="peek-body">
+          <div class="marker-meta" id="peek-meta"></div>
+          <h2 id="peek-name" aria-live="polite"></h2>
+          <p id="peek-lead"></p>
+          <details id="peek-more">
+            <summary>Read on</summary>
+            <p id="peek-rest"></p>
+          </details>
+          <a id="peek-source" target="_blank" rel="noopener noreferrer">Texas Historic Sites Atlas ↗</a>
+        </div>
+        <div id="peek-status" role="status"></div>
+        <div class="peek-actions">
+          <button id="peek-listen" class="action-primary">Listen</button>
+          <button id="peek-save" class="action">Save</button>
+          <a id="peek-maps" class="action" target="_blank" rel="noopener noreferrer">Directions ↗</a>
+        </div>
+      </div>
+    </dialog>
     <footer>HistoryRoute · Texas historical marker discovery <span>Plan before driving.</span></footer>
     <script type="module" src="./src/app.js"></script>
   </body>
