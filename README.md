@@ -8,7 +8,17 @@ HistoryRoute is a portfolio project exploring geospatial queries, thoughtful int
 
 ## Status
 
-Version 0.4 adds opt-in road routing for 29 Texas reference cities, a three-stop short list, Google Maps waypoint handoff and stable saved-marker IDs. The regional release also adds a seven-landscape botanical field atlas, original illustrated plant plates, region-responsive colors, sourced plant and cultural context, curated official marker connections, and a local field journal. Statewide exploration, topic preferences, independent cemetery and difficult-history filters, local saved places, and a user-initiated nearby search are retained. The private hosted preview uses 16,127 mapped official records. No official marker dataset is bundled in this public repository. City-to-city routes begin with straight-line planning corridors. An explicit road-route calculation requests OSRM road geometry, with visible provider attribution and graceful approximate fallback. The public demo provider logs selected city-center requests and has no availability guarantee; GPS data is never sent to it. Route distance and ETA are estimates before stops, not traffic-aware or detour times. Imported route GeoJSON is supported. Navigation links hand off to Google Maps. Live navigation integration and background alerts are not implemented.
+### 0.5 · Listen along the route
+
+Open Dallas to Waco, calculate the road route and choose **Railroads & industry**. Use **Surprise me** to sample an Atlas excerpt, **Listen** for device speech or **Tell me more** for the remaining text. The reader favors unheard records and stores their IDs locally after completed playback or opening the details.
+
+**Start drive** uses foreground browser GPS for nearby matches within 1.5 miles, with three minutes between automatic readings. Set it up while parked. Switching apps ends the session. Speech availability and location permissions depend on the device. Family filters screen topics and text heuristically. They cannot guarantee suitable content.
+
+The owner-only site pairs 14,965 readings with 16,127 mapped markers. To prepare readings with authorized data, first complete the metadata import. Put the original single-CSV Atlas ZIP at `data/raw/atlas_historical_marker_export.download` and run `python -m scripts.inscriptions`. Keep both the input and `data/local/inscriptions.json` private.
+
+### Coverage
+
+The planner includes 29 Texas reference cities, up to three stops, Google Maps handoff and seven illustrated landscapes. Statewide exploration, topic preferences, independent cemetery and difficult-history filters, local saved places, and a user-initiated nearby search are retained. The private hosted preview uses 16,127 mapped official records. No official marker dataset is bundled in this public repository. City-to-city routes begin with straight-line planning corridors. An explicit road-route calculation requests OSRM road geometry, with visible provider attribution and graceful approximate fallback. The public demo provider logs selected city-center requests and has no availability guarantee; GPS data is never sent to it. Route distance and ETA are estimates before stops, not traffic-aware or detour times. Imported route GeoJSON is supported. Navigation links hand off to Google Maps. Live navigation integration and background alerts are not implemented.
 
 ## Quick start
 
