@@ -8,7 +8,7 @@ HistoryRoute is a portfolio project exploring geospatial queries, thoughtful int
 
 ## Status
 
-Version 0.3 adds a seven-landscape botanical field atlas, original illustrated plant plates, region-responsive colors, sourced plant and cultural context, curated official marker connections, and a local field journal. Statewide exploration, topic preferences, independent cemetery and difficult-history filters, local saved places, and a user-initiated nearby search are retained. The private hosted preview uses 16,127 mapped official records. No official marker dataset is bundled in this public repository. City-to-city routes are straight-line planning corridors, not actual driving paths; imported route GeoJSON is supported. Navigation links hand off to Google Maps. Live navigation integration and background alerts are not implemented.
+Version 0.4 adds opt-in road routing for 29 Texas reference cities, a three-stop short list, Google Maps waypoint handoff and stable saved-marker IDs. The regional release also adds a seven-landscape botanical field atlas, original illustrated plant plates, region-responsive colors, sourced plant and cultural context, curated official marker connections, and a local field journal. Statewide exploration, topic preferences, independent cemetery and difficult-history filters, local saved places, and a user-initiated nearby search are retained. The private hosted preview uses 16,127 mapped official records. No official marker dataset is bundled in this public repository. City-to-city routes begin with straight-line planning corridors. An explicit road-route calculation requests OSRM road geometry, with visible provider attribution and graceful approximate fallback. The public demo provider logs selected city-center requests and has no availability guarantee; GPS data is never sent to it. Route distance and ETA are estimates before stops, not traffic-aware or detour times. Imported route GeoJSON is supported. Navigation links hand off to Google Maps. Live navigation integration and background alerts are not implemented.
 
 ## Quick start
 
@@ -35,6 +35,8 @@ src/imports.js  GeoJSON validation and normalization
 src/demo.js     Clearly labeled fictional test data
 src/discovery.js Interest matching, avoidance and discovery ordering
 src/fieldguide.js Sourced regional plant notes and visual lenses
+src/routing.js  Opt-in OSRM road geometry and indexed proximity search
+src/trip.js     Stable saved IDs and waypoint handoff
 assets/         Original botanical print atlas
 src/app.js      Application behavior and route preview
 src/style.css  Responsive visual design
@@ -46,7 +48,7 @@ All coordinates use WGS84 longitude, latitude. The regional segment projection i
 
 ## Data sources and roadmap
 
-See [data sources](docs/data-sources.md), [regional design](docs/regional-design.md), and [roadmap](docs/roadmap.md). Official marker reuse terms and production routing services must be confirmed before release.
+See [data sources](docs/data-sources.md), [regional design](docs/regional-design.md), [product identity](docs/product-identity.md), and [roadmap](docs/roadmap.md). Official marker reuse terms and production routing services must be confirmed before release.
 
 ## Statewide Texas data pipeline
 
