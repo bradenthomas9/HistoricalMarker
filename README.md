@@ -1,6 +1,6 @@
 # HistoricalMarker
 
-*HistoryRoute prototype*
+*HistoryRoute · Texas field atlas*
 
 Discover the people, places and events along your Texas travels.
 
@@ -8,7 +8,7 @@ HistoryRoute is a portfolio project exploring geospatial queries, thoughtful int
 
 ## Status
 
-Version 0.2 introduces statewide exploration, topic preferences, independent cemetery and difficult-history filters, local saved places, and a user-initiated nearby search. The private hosted preview uses 16,127 mapped official records. No official marker dataset is bundled in this public repository. City-to-city routes are straight-line planning corridors, not actual driving paths; imported route GeoJSON is supported. Navigation links hand off to Google Maps. Live navigation integration and background alerts are not implemented.
+Version 0.3 adds a seven-landscape botanical field atlas, original illustrated plant plates, region-responsive colors, sourced plant and cultural context, curated official marker connections, and a local field journal. Statewide exploration, topic preferences, independent cemetery and difficult-history filters, local saved places, and a user-initiated nearby search are retained. The private hosted preview uses 16,127 mapped official records. No official marker dataset is bundled in this public repository. City-to-city routes are straight-line planning corridors, not actual driving paths; imported route GeoJSON is supported. Navigation links hand off to Google Maps. Live navigation integration and background alerts are not implemented.
 
 ## Quick start
 
@@ -18,7 +18,7 @@ Requires Python 3 and Node.js 22 or newer. No npm installation or API keys neede
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open http://localhost:8000. Place an authorized app-ready GeoJSON export at `data/local/texas_markers_app.geojson`, or import it using the data options. The data is excluded from Git. Near me requires permission and a secure context; location is not uploaded or persisted. Preferences and saved marker IDs live in browser-local storage.
+Open http://localhost:8000. Place an authorized app-ready GeoJSON export at `data/local/texas_markers_app.geojson`, or import it using the data options. The data is excluded from Git. Near me requires permission and a secure context; location is not uploaded or persisted. Preferences, saved marker IDs, and saved field notes live in browser-local storage.
 
 Run tests:
 
@@ -34,6 +34,8 @@ src/geo.js      Route proximity and ranking
 src/imports.js  GeoJSON validation and normalization
 src/demo.js     Clearly labeled fictional test data
 src/discovery.js Interest matching, avoidance and discovery ordering
+src/fieldguide.js Sourced regional plant notes and visual lenses
+assets/         Original botanical print atlas
 src/app.js      Application behavior and route preview
 src/style.css  Responsive visual design
 tests/         Automated unit tests
@@ -44,7 +46,7 @@ All coordinates use WGS84 longitude, latitude. The regional segment projection i
 
 ## Data sources and roadmap
 
-See [data sources](docs/data-sources.md) and [roadmap](docs/roadmap.md). Official marker reuse terms and production routing services must be confirmed before release.
+See [data sources](docs/data-sources.md), [regional design](docs/regional-design.md), and [roadmap](docs/roadmap.md). Official marker reuse terms and production routing services must be confirmed before release.
 
 ## Statewide Texas data pipeline
 

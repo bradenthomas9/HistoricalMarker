@@ -3,6 +3,9 @@ import { nearestOnRoute, KM_PER_MILE } from './geo.js';
 
 export const interests = [
  ['culture','People & culture',['Native Americans','Native American topics','African American topics','Hispanic topics','Mexican topics','women, women\'s history topics','women','women\'s topics','music','artists','writers and poets','fairs and festivals','opera houses and theatre','immigration','segregation, Jim Crow']],
+ ['indigenous','Indigenous histories',['Native Americans','Native American topics','Native American','Native Americans, Colonization','Native American, Comanche, Texas Rangers','archeology']],
+ ['tejano','Mexican & Tejano history',['Hispanic topics','Mexican topics','Mexican American topics','Mexican American','Mexican Texas','Mexican immigrants/immigration','Spanish Texas','Spanish topics','Spanish language','Spanish immigrants/immigration']],
+ ['music','Music & arts',['music','music topics','artists','writers and poets','opera houses and theatre','fairs and festivals']],
  ['towns','Old towns & frontier',['pioneers','cities and towns','settlements','ghost towns','communities','colonization','Exploration and expeditions','Texas Revolution, Republic of Texas','Texas Revolution','Republic of Texas','cabins, log houses','stagecoach routes, stands, etc.','missions']],
  ['land','Land & water',['parks','geology','water topics','botany','animals','wildlife management','mountains and mountain passes','rivers','trails','parks and recreation']],
  ['work','Railroads & industry',['railroads','railroad','railroad depots','aviation','transportation','oil/petroleum topics','lumber topics','manufacturing','factories, industrial buildings','mills - textile, fiber, gristmills, cotton gins','ports','bridges','boats, ships, ferries, barges, and other marine vessels']],
