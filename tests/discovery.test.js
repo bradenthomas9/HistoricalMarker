@@ -41,5 +41,10 @@ test('query and corridor limit and routes can be ordered', () => {
 });
 test('directions destination uses marker coordinates', () => {
   const u = new URL(directionsUrl(records[0]));
-  assert.equal(u.searchParams.get('destination'), '31,-95');
+  assert.equal(u.hostname, 'maps.apple.com');
+  assert.equal(u.searchParams.get('daddr'), '31,-95');
+  const waze = new URL(directionsUrl(records[0], 'waze'));
+  assert.equal(waze.hostname, 'www.waze.com');
+  assert.equal(waze.searchParams.get('ll'), '31,-95');
+  assert.equal(waze.searchParams.get('navigate'), 'yes');
 });

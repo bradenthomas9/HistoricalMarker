@@ -119,7 +119,10 @@ function renderField() {
   );
   const marker = fieldMarker(state.markers, region);
   if (marker) {
-    actions.append(link('Directions', directionsUrl(marker), 'action'));
+    actions.append(
+      link('Apple Maps', directionsUrl(marker), 'action'),
+      link('Waze', directionsUrl(marker, 'waze'), 'action'),
+    );
     const saved = state.saved.has(marker.id);
     actions.append(
       button(saved ? 'Place saved' : 'Save place', 'action', () => {
@@ -175,7 +178,14 @@ function prefs() {
   });
 }
 function setMarkers(m) {
-  state.markers = m.map((v) => ({ ...v, classification: classify(v) }));
+  state.markers = m.map((v) => {
+    const name =
+      v.id === '5139007064' ? 'Fry–Butcher House' : v.name.replace(/\bWahington\b/g, 'Washington');
+    const category = v.category
+      .replace(/eccesiastical/gi, 'ecclesiastical')
+      .replace(/Gothic Revial/g, 'Gothic Revival');
+    return { ...v, name, category, classification: classify(v) };
+  });
   state.cache = null;
   const county = $('county');
   county.replaceChildren(new Option('All counties', ''));
@@ -239,6 +249,7 @@ function updateRoute() {
   if (a) {
     applyRegion(regionForPoint(a.coordinates));
     $('open-trip').href = navigationUrl(originLabel(), b.name + ', Texas');
+    $('open-waze').href = directionsUrl(b, 'waze');
   }
   const road = !gps && a && roads[a.coordinates.join(',') + ';' + b.coordinates.join(',')];
   if (road) {
@@ -313,8 +324,71 @@ let counties = [],
   activeId,
   previewId,
   livePoint;
+
+const surface = $('route-pins').parentElement;
+let view = { zoom: 1, x: 0, y: 0 },
+  drag,
+  dragged = false,
+  focusPoint,
+  drawnRoute;
+function changeZoom(zoom) {
+  const factor = zoom / view.zoom;
+  const x = focusPoint?.x ?? 0,
+    y = focusPoint?.y ?? 0;
+  view =
+    zoom === 1 ? { zoom, x: 0, y: 0 } : { zoom, x: (view.x - x) * factor, y: (view.y - y) * factor };
+  focusPoint = null;
+  mapDraw(displayed);
+}
+$('map-in').onclick = () => changeZoom(Math.min(view.zoom * 2, 128));
+$('map-out').onclick = () => changeZoom(Math.max(1, view.zoom / 2));
+$('map-fit').onclick = () => changeZoom(1);
+surface.addEventListener('pointerdown', (e) => {
+  dragged = false;
+  if (view.zoom === 1 || !e.isPrimary || e.button !== 0) return;
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, start: view };
+});
+surface.addEventListener('pointermove', (e) => {
+  if (drag?.id !== e.pointerId) return;
+  const dx = e.clientX - drag.x,
+    dy = e.clientY - drag.y;
+  if (!dragged && Math.hypot(dx, dy) < 6) return;
+  if (!dragged) surface.setPointerCapture(e.pointerId);
+  dragged = true;
+  focusPoint = null;
+  view = { zoom: view.zoom, x: drag.start.x + dx, y: drag.start.y + dy };
+  mapDraw(displayed);
+});
+for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'])
+  surface.addEventListener(event, (e) => {
+    if (drag?.id === e.pointerId) drag = null;
+  });
+surface.addEventListener(
+  'click',
+  (e) => {
+    if (dragged && e.detail) {
+      e.stopImmediatePropagation();
+      dragged = false;
+      return;
+    }
+    const pin = e.target.closest('.route-pin');
+    const bounds = surface.getBoundingClientRect();
+    const x = pin ? pin.offsetLeft : e.clientX - bounds.left;
+    const y = pin ? pin.offsetTop : e.clientY - bounds.top;
+    focusPoint = { x: x - bounds.width / 2, y: y - bounds.height / 2 };
+  },
+  true,
+);
 function mapDraw(markers) {
   if (state.mode !== 'route' || !(state.road || state.external)) return;
+  if (drawnRoute !== state.route) {
+    drawnRoute = state.route;
+    view = { zoom: 1, x: 0, y: 0 };
+    focusPoint = null;
+  }
+  $('map-out').disabled = $('map-fit').disabled = view.zoom === 1;
+  $('map-in').disabled = view.zoom === 128;
+  surface.classList.toggle('zoomed', view.zoom > 1);
   const hits = plotRoute($('map'), {
     route: state.route,
     markers,
@@ -324,7 +398,7 @@ function mapDraw(markers) {
     labels: state.external
       ? ['Start', 'End']
       : [$('origin').value === 'gps' ? 'You' : $('origin').value, $('destination').value],
-    selected: (m) => state.saved.has(m.id) || state.tripStops.has(m.id),
+    view,
     live: livePoint,
   });
   paintPins(
@@ -333,6 +407,7 @@ function mapDraw(markers) {
     previewId ?? activeId,
     (m) => state.saved.has(m.id) || state.tripStops.has(m.id),
     openMarkers,
+    inscriptions,
   );
 }
 fetch('./data/local/counties.json')
@@ -434,6 +509,7 @@ function render() {
   $('trip-brief').hidden = !routeMode || !state.road;
   $('open-trip').hidden =
     !routeMode || state.external || !originPoint() || $('origin').value === $('destination').value;
+  $('open-waze').hidden = $('open-trip').hidden;
   $('road-route').hidden = !!state.road;
   $('road-consent').hidden = !!state.road || !originPoint();
   $('radius-fields').hidden = !((routeMode && ready) || nearbyMode);
@@ -529,12 +605,11 @@ function render() {
       el('h3', ''),
       el('p', 'marker-topics', m.category === 'Uncategorized' ? 'No recorded subject' : m.category),
     );
-    const title = button(m.name, 'open-marker', () => openMarkers([{ m }]));
+    const title = button(m.name, 'open-marker', () => openMarkers(m));
     title.setAttribute('aria-haspopup', 'dialog');
     info.querySelector('h3').append(title);
     info.onclick = (e) => {
-      if (!e.target.closest('button,a,details') && !window.getSelection()?.toString())
-        openMarkers([{ m }]);
+      if (!e.target.closest('button,a,details') && !window.getSelection()?.toString()) openMarkers(m);
     };
     if (groups.length && state.selected.size)
       info.append(
@@ -570,9 +645,12 @@ function render() {
     info.append(details);
     const actions = el('div', 'actions');
     if (inscriptions[m.id] && m.sourceUrl)
-      actions.append(button('Hear or read', 'action-primary', () => openMarkers([{ m }])));
+      actions.append(button('Hear or read', 'action-primary', () => openMarkers(m)));
     if (m.sourceUrl) actions.append(link('Atlas record', m.sourceUrl, 'action'));
-    actions.append(link('Directions', directionsUrl(m), 'action'));
+    actions.append(
+      link('Apple Maps', directionsUrl(m), 'action'),
+      link('Waze', directionsUrl(m, 'waze'), 'action'),
+    );
     const limit = state.limit;
     const save = button(state.saved.has(m.id) ? 'Saved' : 'Save', 'action', () => {
       state.saved.has(m.id) ? state.saved.delete(m.id) : state.saved.add(m.id);
@@ -629,6 +707,7 @@ function renderTrip(matches) {
       const row = el('div', 'trip-stop');
       row.append(
         el('span', '', m.name),
+        link('Waze', directionsUrl(m, 'waze'), 'action'),
         button('Remove', 'text-btn', () => toggleStop(m.id)),
       );
       container.append(row);
@@ -657,7 +736,7 @@ function renderTrip(matches) {
   actions.replaceChildren();
   if (selected.length)
     actions.append(
-      link('Navigate with stops', navigationUrl(a, b, selected), 'action-primary'),
+      link('Apple Maps with stops', navigationUrl(a, b, selected), 'action-primary'),
       button('Clear stops', 'action', () => {
         state.tripStops.clear();
         render();

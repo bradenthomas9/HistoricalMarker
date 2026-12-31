@@ -12,7 +12,7 @@
 - Local field journal and distinct Indigenous, Mexican/Tejano and music/arts interest categories.
 
 ## 0.4 — Road journey preview (implemented and browser-tested)
-- Explicit public OSRM city-to-city road geometry; fast indexed proximity search; three suggested stops; selected waypoints sent to Google Maps on user action.
+- Explicit public OSRM city-to-city road geometry; fast indexed proximity search; three suggested stops; selected stops open in Apple Maps. Waze opens individual destinations.
 - Clear route and distance estimates, provider attribution and approximate fallback. A representative Tyler–Nacogdoches road route and waypoint URL were manually checked.
 - Responsive navigation controls, stable saved marker IDs and more automated tests.
 

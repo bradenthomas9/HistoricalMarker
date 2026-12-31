@@ -23,7 +23,10 @@ export function countyShapes(collection) {
   });
 }
 
-export function plotRoute(canvas, { route, markers, region, counties, labels, selected, live }) {
+export function plotRoute(
+  canvas,
+  { route, markers, region, counties, labels, live, view = { zoom: 1, x: 0, y: 0 } },
+) {
   const w = canvas.clientWidth,
     h = canvas.clientHeight;
   if (!w || !h || !route?.length) return [];
@@ -32,7 +35,7 @@ export function plotRoute(canvas, { route, markers, region, counties, labels, se
   canvas.height = h * d;
   const ctx = canvas.getContext('2d');
   ctx.scale(d, d);
-  const [paper, fill, gold, bloom] = fieldGuide[region].palette;
+  const [paper, fill, gold] = fieldGuide[region].palette;
   const points = route.concat(markers.map((m) => m.coordinates));
   const xs = points.map((p) => p[0]),
     ys = points.map((p) => p[1]);
@@ -43,11 +46,13 @@ export function plotRoute(canvas, { route, markers, region, counties, labels, se
   const mx = (lo + hi) / 2,
     my = (bot + top) / 2,
     cos = Math.cos((my * Math.PI) / 180);
-  const scale = Math.min(
-    (w - 64) / Math.max(0.04, (hi - lo) * cos),
-    (h - 76) / Math.max(0.04, top - bot),
-  );
-  const project = ([x, y]) => [w / 2 + (x - mx) * cos * scale, h / 2 - (y - my) * scale];
+  const scale =
+    view.zoom *
+    Math.min((w - 64) / Math.max(0.04, (hi - lo) * cos), (h - 76) / Math.max(0.04, top - bot));
+  const project = ([x, y]) => [
+    w / 2 + view.x + (x - mx) * cos * scale,
+    h / 2 + view.y - (y - my) * scale,
+  ];
   function line(coords, width, color, closed = false) {
     ctx.beginPath();
     coords.forEach((p, i) => (i ? ctx.lineTo(...project(p)) : ctx.moveTo(...project(p))));
@@ -82,11 +87,12 @@ export function plotRoute(canvas, { route, markers, region, counties, labels, se
   const occupied = [];
   function label(p, text, primary) {
     let [x, y] = project(p);
+    if (x < 0 || y < 0 || x > w || y > h) return;
     ctx.font = primary ? 'bold 13px system-ui' : 'italic 12px Georgia';
     const r = ctx.measureText(text).width / 2 + 5;
     if (primary) {
       x = Math.max(r + 4, Math.min(w - r - 4, x));
-      y = y < h / 2 ? y - 29 : y + 29;
+      y = Math.max(10, Math.min(h - 10, y < h / 2 ? y - 29 : y + 29));
     }
     if (
       !primary &&
@@ -122,8 +128,7 @@ export function plotRoute(canvas, { route, markers, region, counties, labels, se
   const hits = [];
   for (const m of markers) {
     const [x, y] = project(m.coordinates);
-    hits.push({ x, y, m });
-    dot(x, y, 2, selected(m) ? '#fff0bb' : bloom);
+    if (x >= 9 && y >= 9 && x <= w - 9 && y <= h - 9) hits.push({ x, y, m });
   }
   for (const p of endpoints) {
     const [x, y] = project(p);

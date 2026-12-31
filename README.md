@@ -25,7 +25,9 @@ Open [localhost:8000](http://localhost:8000). The public build includes eight or
 | Dallas → Waco | Choose **Railroads & industry** to see how a depot or a river crossing shaped a town. |
 | Waco → Nacogdoches | Select **Frankston Railroad Depot** to learn why a letter and a train ticket once used different names for the same place. |
 
-**Listen** reads a short selection. **Tell me more** opens the remainder when available. **Surprise me** favors places you haven’t heard. On the first listen, Piper or Kokoro downloads voice files from Hugging Face and jsDelivr. Choose **Device voice** to skip those downloads.
+Tap a dot for a short preview. Zoom to separate nearby markers or use the list to reach every match, including records that share coordinates. Illustrations represent subjects and landscapes. They are not photographs of specific sites.
+
+**Listen** reads the preview and pronounces historical dates in year form. Expand the card for the original inscription or full demo summary. **Surprise me** favors places you haven’t heard. On the first listen, Piper or Kokoro downloads voice files from Hugging Face and jsDelivr. Choose **Device voice** to skip those downloads.
 
 ## Engineering
 
@@ -45,7 +47,7 @@ The two example drives include road geometry in both directions from OSRM, © [O
 
 ## Location and limits
 
-Set up while parked. GPS requires permission and a secure context such as localhost or HTTPS. **Near me** and drive tracking calculate distances locally. **Route from my location** sends the starting coordinates and destination to OSRM, which logs requests. **Open in Maps** shares the selected trip with Google. Switching apps ends the foreground drive session.
+Set up while parked. GPS requires permission and a secure context such as localhost or HTTPS. **Near me** and drive tracking calculate distances locally. **Route from my location** sends the starting coordinates and destination to OSRM, which logs requests. Apple Maps receives the chosen route and can include up to three stops on supported devices. Waze opens one destination at a time from your current location. Switching apps ends the foreground drive session.
 
 Check directions and access before visiting. Route proximity does not measure driving detour time. The regional themes are approximate. Physical iPhone road testing remains open.
 
