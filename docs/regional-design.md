@@ -12,6 +12,6 @@ The historical marker connections use exact Texas Historic Sites Atlas catalog I
 
 ## Product boundaries
 
-The field journal stores region IDs on the device. It is intentionally a collection of saved educational notes, not verified sightings or a game that rewards collecting protected plants. Marker preferences and saved places also remain on-device. User-facing driving assistance should prioritize hands-free discovery, sparse prompts, and opt-in location permission. A supported production routing provider, validated detour estimates, native background location and audio, source-data distribution permissions, and cross-device synchronization remain separate milestones.
+Field notes are optional. The regional illustration follows a selected marker while browsing and GPS during a drive. Marker preferences and saved places also remain on-device. User-facing driving assistance should prioritize hands-free discovery, sparse prompts, and opt-in location permission. A supported production routing provider, validated detour estimates, native background location and audio, source-data distribution permissions, and cross-device synchronization remain separate milestones.
 
 The palette and text should retain readable contrast in all themes; field notes should not obstruct the main route planning flow. Additions to the atlas require documented factual sources and respect for specific cultural traditions. 

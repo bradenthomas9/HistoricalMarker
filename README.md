@@ -8,17 +8,23 @@ HistoryRoute is a portfolio project exploring geospatial queries, thoughtful int
 
 ## Status
 
-### 0.5 · Listen along the route
+### 0.6 · Texas on the road
 
-Open Dallas to Waco, calculate the road route and choose **Railroads & industry**. Use **Surprise me** to sample an Atlas excerpt, **Listen** for device speech or **Tell me more** for the remaining text. The reader favors unheard records and stores their IDs locally after completed playback or opening the details.
+Choose **Waco to Nacogdoches**. Tap a point on the county map, or use **Surprise me** for an unheard excerpt. **Listen** plays the opening. **Tell me more** reveals the rest of the inscription, the Atlas link and directions.
 
-**Start drive** uses foreground browser GPS for nearby matches within 1.5 miles, with three minutes between automatic readings. Set it up while parked. Switching apps ends the session. Speech availability and location permissions depend on the device. Family filters screen topics and text heuristically. They cannot guarantee suitable content.
+**Use my location** requests one GPS fix. Calculating a route from it sends that starting point and the destination to the public OSRM service, which logs requests. Opening Google Maps shares the selected trip with Google. **Near me** and drive tracking use local distances. No location history is written to browser storage.
+
+**Start drive** monitors the foreground page for filtered markers within 1.5 miles. Automatic readings are spaced at least three minutes apart. Set up while parked and keep the page visible. The app requests a screen wake lock when supported. Switching apps ends the session. Filters for cemeteries and fatal events use keywords and can miss records.
+
+**Narration** runs in a worker with [Piper](https://huggingface.co/rhasspy/piper-voices) or [Kokoro](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX). First use downloads model and runtime files from Hugging Face and jsDelivr. Use Wi-Fi and allow time for the first reading. Speech synthesis speed depends on your device. Device voice is available without these downloads.
 
 The owner-only site pairs 14,965 readings with 16,127 mapped markers. To prepare readings with authorized data, first complete the metadata import. Put the original single-CSV Atlas ZIP at `data/raw/atlas_historical_marker_export.download` and run `python -m scripts.inscriptions`. Keep both the input and `data/local/inscriptions.json` private.
 
 ### Coverage
 
-The planner includes 29 Texas reference cities, up to three stops, Google Maps handoff and seven illustrated landscapes. Statewide exploration, topic preferences, independent cemetery and difficult-history filters, local saved places, and a user-initiated nearby search are retained. The private hosted preview uses 16,127 mapped official records. No official marker dataset is bundled in this public repository. City-to-city routes begin with straight-line planning corridors. An explicit road-route calculation requests OSRM road geometry, with visible provider attribution and graceful approximate fallback. The public demo provider logs selected city-center requests and has no availability guarantee; GPS data is never sent to it. Route distance and ETA are estimates before stops, not traffic-aware or detour times. Imported route GeoJSON is supported. Navigation links hand off to Google Maps. Live navigation integration and background alerts are not implemented.
+The planner includes 29 Texas cities, three optional stops, Google Maps handoff and seven illustrated regional themes. The landscape reflects the selected marker or foreground GPS position using approximate boundaries.
+
+Road geometry for Dallas–Waco and Waco–Nacogdoches in both directions comes from simplified OSRM snapshots, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL. Other trips need an explicit request to the [public service](https://routing.openstreetmap.de/about.html) or imported route GeoJSON. Route duration excludes stops and traffic. Map distances are proximity estimates. The browser does not track another navigation app.
 
 ## Quick start
 
@@ -28,7 +34,11 @@ Requires Python 3 and Node.js 22 or newer. No npm installation or API keys neede
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open http://localhost:8000. Place an authorized app-ready GeoJSON export at `data/local/texas_markers_app.geojson`, or import it using the data options. The data is excluded from Git. Near me requires permission and a secure context; location is not uploaded or persisted. Preferences, saved marker IDs, and saved field notes live in browser-local storage.
+Open http://localhost:8000. Place an authorized app-ready GeoJSON export at `data/local/texas_markers_app.geojson`, or import it using the data options. The data is excluded from Git. Near me requires permission and a secure context; location is not uploaded or persisted. Preferences, last supported city pair, saved places and heard IDs stay in that browser. The optional private county layer is prepared from the Texas Historical Commission boundary file in the [import guide](docs/texas-import.md).
+
+```bash
+ogr2ogr -f GeoJSON -select CNTY_NM -lco COORDINATE_PRECISION=4 -simplify 0.004 data/local/counties.json data/raw/texas_counties.geojson
+```
 
 Run tests:
 
