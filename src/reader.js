@@ -2,7 +2,7 @@ import { spokenYears } from './spoken-years.js';
 import { shortPreview, cleanReading } from './previews.js';
 import { narrator } from './narrator.js';
 import { KM_PER_MILE } from './geo.js';
-import { closestUnheard, pickStory } from './stories.js';
+import { closestUnheard } from './stories.js';
 
 export function createReader(seen, persist, save, saved, directions, landscape) {
   const $ = (id) => document.getElementById(id);
@@ -56,6 +56,7 @@ export function createReader(seen, persist, save, saved, directions, landscape) 
     watcher = null;
     stop();
     $('drive').textContent = 'Start drive';
+    $('audio-summary').textContent = $('drive-tools').hidden ? 'Voice' : 'Voice & drive';
     $('drive-status').textContent = message;
   }
   function play(full = false, intro = '', preview = null) {
@@ -109,20 +110,18 @@ export function createReader(seen, persist, save, saved, directions, landscape) 
     landscape(watcher == null ? marker.coordinates : null, marker);
     $('deep').open = false;
     $('story-title').textContent = marker.name;
-    $('place').textContent =
-      marker.county +
-      ' County · ' +
-      (Number.isFinite(marker.alongKm)
-        ? 'Mile ' + Math.round(marker.alongKm / KM_PER_MILE) + ' · '
-        : '') +
-      (marker.sample ? 'Demo summary' : 'Marker preview');
+    $('place').textContent = [
+      marker.county && marker.county + ' County',
+      Number.isFinite(marker.alongKm) && 'Mile ' + Math.round(marker.alongKm / KM_PER_MILE),
+      marker.sample && 'Demo',
+    ].filter(Boolean).join(' · ');
     const original = texts[marker.id];
     $('excerpt').textContent = shortPreview(marker, original);
     $('inscription').textContent = original;
     $('inscription').hidden = false;
     $('deep').querySelector('summary').textContent = marker.sample
-      ? 'Full summary & directions'
-      : 'Original inscription & directions';
+      ? 'Full summary'
+      : 'More & directions';
     $('long-read').hidden = !canSpeak;
     $('atlas').href = marker.sourceUrl;
     $('navigate').href = directions(marker);
@@ -136,7 +135,6 @@ export function createReader(seen, persist, save, saved, directions, landscape) 
     else if ($('long-read').textContent === 'Stop audio') stop();
   };
   $('keep').onclick = () => save(current);
-  $('surprise').onclick = () => show(pickStory(pool, seen, current.id));
   $('drive').disabled = !canSpeak || !navigator.geolocation;
   $('listen').hidden = $('long-read').hidden = !canSpeak;
   $('drive').onclick = () => {
@@ -144,6 +142,7 @@ export function createReader(seen, persist, save, saved, directions, landscape) 
     stop();
     last = 0;
     $('drive').textContent = 'End drive';
+    $('audio-summary').textContent = 'Drive active';
     $('drive-status').textContent = 'Waiting for GPS…';
     const attempt = ++session;
     play(false, 'Drive started.');
@@ -197,13 +196,13 @@ export function createReader(seen, persist, save, saved, directions, landscape) 
       pool = next;
       $('story').hidden = !pool.length;
       $('drive-tools').hidden = !route;
-      $('surprise').hidden = pool.length < 2;
+      $('audio-summary').textContent = watcher != null ? 'Drive active' : route ? 'Voice & drive' : 'Voice';
       if (!pool.length) {
         current = null;
         return;
       }
       const retained = pool.find((m) => m.id === current?.id);
-      if (!retained || (nearby && changed)) show(nearby ? pool[0] : pickStory(pool, seen));
+      if (!retained || (nearby && changed)) show(pool[0]);
       else if (retained.alongKm !== current.alongKm) show(retained);
       $('keep').textContent = saved.has(current.id) ? 'Saved' : 'Save';
     },

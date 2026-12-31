@@ -1,3 +1,4 @@
+import { placeMatches, searchFields } from './place-search.js';
 import { paintPins, markerPicker } from './marker-picker.js';
 import { sampleTrip } from './sample.js';
 import { countyShapes, plotRoute } from './atlas-map.js';
@@ -184,7 +185,8 @@ function setMarkers(m) {
     const category = v.category
       .replace(/eccesiastical/gi, 'ecclesiastical')
       .replace(/Gothic Revial/g, 'Gothic Revival');
-    return { ...v, name, category, classification: classify(v) };
+    const marker = { ...v, name, category, classification: classify(v) };
+    return { ...marker, searchFields: searchFields(marker) };
   });
   state.cache = null;
   const county = $('county');
@@ -462,6 +464,25 @@ const openMarkers = markerPicker({
   },
 });
 
+function showPlaceMatches() {
+  const box = $('place-results');
+  const matches = placeMatches(state.markers, $('search').value, (m) =>
+    (!$('hide-cemeteries').checked || !m.classification.cemetery) &&
+    (!$('hide-difficult').checked || (!m.classification.difficult && !sensitiveText(inscriptions[m.id]))),
+  );
+  box.replaceChildren();
+  box.hidden = !matches.length;
+  if (!matches.length) return;
+  box.append(el('p', 'subtle', 'Texas name matches · All distances and interests'));
+  for (const marker of matches) {
+    const local = displayed.find((m) => m.id === marker.id);
+    const result = button(marker.name, 'text-btn', () => openMarkers(local ?? marker));
+    result.setAttribute('aria-haspopup', 'dialog');
+    result.append(el('small', '', marker.county ? marker.county + ' County' : 'Texas'));
+    box.append(result);
+  }
+}
+
 function render() {
   const active = document.activeElement,
     activeKey = active?.dataset?.focusKey,
@@ -550,6 +571,7 @@ function render() {
   }
   if (mode !== 'saved' && hideDifficult)
     displayed = displayed.filter((m) => !sensitiveText(inscriptions[m.id]));
+  showPlaceMatches();
   reader.update(displayed, inscriptions, routeMode, nearbyMode);
   $('results-title').textContent =
     mode === 'saved'
@@ -578,7 +600,7 @@ function render() {
         nearbyMode && !state.location
           ? 'Allow location to find nearby markers.'
           : state.markers.length
-            ? 'No matching markers. Try widening your search or changing filters.'
+            ? 'No matches in this view. Try a wider distance or different filters.'
             : 'Marker data is loading, or import a source file below.',
       ),
     );
@@ -697,7 +719,7 @@ function renderTrip(matches) {
       .map((m) => ({ ...m, ...nearestOnRoute(m.coordinates, state.route) })),
     state.tripStops,
   );
-  $('trip-count').textContent = selected.length + ' / ' + MAX_TRIP_STOPS + ' stops';
+  $('trip-count').textContent = selected.length ? selected.length + ' of ' + MAX_TRIP_STOPS : '';
   const container = $('trip-stops');
   container.replaceChildren();
   const a = originLabel(),

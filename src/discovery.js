@@ -1,3 +1,4 @@
+import { searchFields, searchTerms } from './place-search.js';
 import { topicKey, topicLabels } from './topics.js';
 import { nearestOnRoute, KM_PER_MILE } from './geo.js';
 
@@ -200,7 +201,7 @@ export function filterCandidates(
   markers,
   { selected = [], hideCemeteries = true, hideDifficult = false, query = '', county = '' } = {},
 ) {
-  const q = query.trim().toLowerCase();
+  const { query: q, terms } = searchTerms(query);
   return markers.filter((m) => {
     const c = m.classification ?? classify(m);
     return (
@@ -208,12 +209,7 @@ export function filterCandidates(
       (!hideDifficult || !c.difficult) &&
       (!selected.length || selected.some((g) => c.groups.includes(g))) &&
       (!county || m.county === county) &&
-      (!q ||
-        [m.name, m.category, m.county].some((x) =>
-          String(x ?? '')
-            .toLowerCase()
-            .includes(q),
-        ))
+      (!q || terms.every(term => (m.searchFields ?? searchFields(m)).all.includes(term)))
     );
   });
 }

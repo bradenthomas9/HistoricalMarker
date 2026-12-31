@@ -22,13 +22,13 @@ export function narrator(select, status, device) {
     select.value = localStorage.getItem('historyroute.voice') || 'piper-ryan';
   } catch {}
   if (!select.value) select.value = 'piper-ryan';
+  const note = document.getElementById('download-note');
   const hint = () => {
-    status.textContent =
-      select.value === 'device' || ready
-        ? ''
-        : select.value.startsWith('piper-')
-          ? 'Piper · About 95 MB on first listen. Wi-Fi recommended.'
-          : 'Kokoro · First listen downloads about 115 MB. Wi-Fi recommended.';
+    status.textContent = '';
+    const size = select.value.startsWith('piper-') ? 95 : 115;
+    note.textContent = select.value === 'device' || ready
+      ? ''
+      : 'First listen downloads about ' + size + ' MB. Wi-Fi recommended.';
   };
   hint();
   function stop() {
@@ -97,6 +97,7 @@ export function narrator(select, status, device) {
           clearTimeout(timer);
           timer = null;
           ready = true;
+          note.textContent = '';
           pending = data;
           play();
         }

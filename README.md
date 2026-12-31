@@ -4,7 +4,7 @@
 
 I’ve driven Dallas to Waco enough times to know the exits. I wanted to know what I was passing.
 
-HistoryRoute finds historical markers along a drive and reads a short passage when you get close. Pick a subject, let the app surprise you, or open the original Texas Historical Commission record when you stop.
+HistoryRoute finds historical markers along a drive and reads a short passage when you get close. Pick a subject or open the original Texas Historical Commission record when you stop.
 
 ![Seven regional botanical illustrations and a pinecone and cactus plate in the HistoryRoute field atlas](assets/texas-botanical-atlas.webp)
 
@@ -27,7 +27,7 @@ Open [localhost:8000](http://localhost:8000). The public build includes eight or
 
 Tap a dot for a short preview. Zoom to separate nearby markers or use the list to reach every match, including records that share coordinates. Illustrations represent subjects and landscapes. They are not photographs of specific sites.
 
-**Listen** reads the preview and pronounces historical dates in year form. Expand the card for the original inscription or full demo summary. **Surprise me** favors places you haven’t heard. On the first listen, Piper or Kokoro downloads voice files from Hugging Face and jsDelivr. Choose **Device voice** to skip those downloads.
+**Listen** reads the preview and pronounces historical dates in year form. Expand the card for the original inscription or full demo summary. On the first listen, Piper or Kokoro downloads voice files from Hugging Face and jsDelivr. Choose **Device voice** to skip those downloads.
 
 ## Engineering
 

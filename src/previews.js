@@ -2,6 +2,14 @@
 // Never replace the source reading or infer an event from a marker dedication year.
 const highlights = new Map([
   [
+    '5217001142',
+    'Czech settlers came to Hill County in the 1870s. The soil was so fertile that they encouraged others to join them.',
+  ],
+  [
+    '5007002083',
+    'George and Harriet Fulton called their home Oakhurst. Their three-story mansion, built between 1874 and 1877, featured gas lighting, plumbing and a heating system.',
+  ],
+  [
     '5139007062',
     'Bishop A. C. Garrett dedicated this church in 1885. Its windows and doors have pointed arches.',
   ],
