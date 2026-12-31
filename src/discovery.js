@@ -243,10 +243,7 @@ export function orderStops(markers, sort = 'recommended', selected = []) {
           a.name.localeCompare(b.name),
   );
 }
-export function directionsUrl(marker) {
-  const [lon, lat] = marker.coordinates;
-  return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(lat + ',' + lon);
-}
+export { markerUrl as directionsUrl } from './trip.js';
 export const cities = [
   ['Abilene', -99.733, 32.449, 'plains'],
   ['Amarillo', -101.831, 35.222, 'plains'],

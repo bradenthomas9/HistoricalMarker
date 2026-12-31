@@ -100,7 +100,8 @@
         </div>
         <div class="route-bottom">
           <span id="route-note" role="status"></span
-          ><a id="open-trip" target="_blank" rel="noopener noreferrer">Open in Maps</a>
+          ><a id="open-trip" target="_blank" rel="noopener noreferrer">Apple Maps ↗</a
+          ><a id="open-waze" target="_blank" rel="noopener noreferrer">Waze ↗</a>
         </div>
         <div id="road-controls">
           <button id="road-route" class="action-primary">Get road route</button
@@ -142,7 +143,8 @@
               <button id="long-read" class="action">Listen to full text</button
               ><a class="action" id="atlas" target="_blank" rel="noopener noreferrer"
                 >Texas Historical Commission</a
-              ><a class="action" id="navigate" target="_blank" rel="noopener noreferrer">Directions</a>
+              ><a class="action" id="navigate" target="_blank" rel="noopener noreferrer">Apple Maps ↗</a
+              ><a class="action" id="navigate-waze" target="_blank" rel="noopener noreferrer">Waze ↗</a>
             </div>
           </details>
           <div id="drive-tools">
@@ -156,8 +158,8 @@
           <div id="trip-stops"></div>
           <div id="trip-actions" class="actions"></div>
           <p class="subtle">
-            Add up to three markers from the results, then open that trip in Maps. Confirm access before
-            departing.
+            Apple Maps supports up to three stops here on iOS 18.4 or later. Waze starts at your current
+            location and opens one destination at a time.
           </p>
         </details>
         <div id="radius-fields" class="radius">
@@ -186,7 +188,12 @@
             <div id="route-pins" role="group" aria-label="Explore map markers"></div>
           </div>
           <div class="map-label">
-            <span>Tap a dot or number</span><span id="map-mode-label">Road overview</span>
+            <span>Tap a dot</span
+            ><span class="zoom-tools"
+              ><button type="button" id="map-out" aria-label="Zoom out">−</button
+              ><button type="button" id="map-fit">Fit</button
+              ><button type="button" id="map-in" aria-label="Zoom in">+</button></span
+            ><span id="map-mode-label">Road overview</span>
           </div>
         </div>
         <div class="finds">
@@ -244,41 +251,30 @@
     </main>
     <dialog id="peek" aria-labelledby="peek-name">
       <div class="peek-panel">
-        <div class="peek-header">
-          <span id="peek-count"></span>
-          <div id="peek-pager">
-            <button id="peek-prev" aria-label="Previous marker">‹</button>
-            <button id="peek-select" aria-expanded="false" aria-controls="peek-directory">
-              Browse ⌄
-            </button>
-            <button id="peek-next" aria-label="Next marker">›</button>
-          </div>
-          <button id="peek-close" aria-label="Close marker" autofocus>×</button>
-        </div>
-        <div id="peek-directory" hidden>
-          <input
-            type="search"
-            id="peek-search"
-            placeholder="Find a name or county"
-            aria-label="Search this group"
-          />
-          <div id="peek-options"></div>
-        </div>
         <div id="peek-body">
-          <div class="marker-meta" id="peek-meta"></div>
-          <h2 id="peek-name" aria-live="polite"></h2>
+          <div class="peek-heading">
+            <div id="peek-art" role="img"></div>
+            <div>
+              <div class="marker-meta" id="peek-meta"></div>
+              <h2 id="peek-name"></h2>
+            </div>
+            <button id="peek-close" aria-label="Close marker" autofocus>×</button>
+          </div>
           <p id="peek-lead"></p>
+          <div class="peek-secondary">
+            <button id="peek-save" aria-pressed="false">Save</button>
+            <a id="peek-source" target="_blank" rel="noopener noreferrer">Atlas record ↗</a>
+          </div>
           <details id="peek-more">
-            <summary>Read on</summary>
+            <summary>Original inscription</summary>
             <p id="peek-rest"></p>
           </details>
-          <a id="peek-source" target="_blank" rel="noopener noreferrer">Texas Historic Sites Atlas ↗</a>
         </div>
         <div id="peek-status" role="status"></div>
         <div class="peek-actions">
           <button id="peek-listen" class="action-primary">Listen</button>
-          <button id="peek-save" class="action">Save</button>
-          <a id="peek-maps" class="action" target="_blank" rel="noopener noreferrer">Directions ↗</a>
+          <a id="peek-maps" class="action" target="_blank" rel="noopener noreferrer">Apple Maps ↗</a>
+          <a id="peek-waze" class="action" target="_blank" rel="noopener noreferrer">Waze ↗</a>
         </div>
       </div>
     </dialog>

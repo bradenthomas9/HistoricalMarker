@@ -1850,154 +1850,164 @@ html {
 #peek::backdrop {
   background: #080f0c80;
 }
+.route-bottom {
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.route-bottom a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+#route-note {
+  margin-right: auto;
+}
+.route-surface {
+  overflow: hidden;
+}
+.route-surface.zoomed {
+  touch-action: none;
+  user-select: none;
+}
+.route-surface.zoomed #map {
+  cursor: grab;
+}
+.route-pin {
+  width: 21px;
+  height: 21px;
+}
+.map-label {
+  align-items: center;
+  padding: 4px 12px;
+}
+.zoom-tools {
+  display: flex;
+  align-items: center;
+}
+.zoom-tools button,
+#peek-save,
+#peek-close {
+  background: transparent;
+  border: 0;
+  color: var(--accent);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font: 600 0.9rem system-ui;
+}
+.zoom-tools button:not(#map-fit) {
+  font-size: 1.35rem;
+}
+#map-mode-label {
+  font-size: 0.72rem;
+}
+@media (max-width: 960px) {
+  #map-mode-label {
+    display: none;
+  }
+}
 .peek-panel {
   display: flex;
   flex-direction: column;
-  max-height: min(620px, 85dvh);
-}
-.peek-header,
-.peek-actions,
-#peek-pager {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.peek-header {
-  padding: 10px 14px;
-  background: var(--card);
-  border-bottom: 1px solid var(--line);
-}
-#peek-count {
-  white-space: nowrap;
-  color: var(--accent);
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-#peek-pager {
-  flex: 1;
-  min-width: 0;
-  gap: 3px;
-}
-#peek-select {
-  flex: 1;
-  min-width: 0;
-  height: 44px;
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--accent);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  white-space: nowrap;
-}
-.marker-info {
-  cursor: pointer;
-}
-.marker-info details[open] p {
-  cursor: text;
-}
-#peek.multi .peek-panel {
-  height: min(510px, 72dvh);
+  max-height: 85dvh;
 }
 #peek-body {
-  flex: 1 1 auto;
-}
-#peek-directory {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
   min-height: 0;
-  padding: 12px 18px;
-}
-#peek-search {
-  min-height: 46px;
-  width: 100%;
-  font-size: 16px;
-}
-#peek-options {
   overflow: auto;
   overscroll-behavior: contain;
-  padding: 3px;
+  padding: 18px 20px 6px;
 }
-#peek-options button {
-  display: block;
-  width: 100%;
-  text-align: left;
-  padding: 12px 10px;
-  color: var(--ink);
-  font:
-    normal 1.09rem Georgia,
-    serif;
-  background: none;
-  border: none;
-  border-bottom: 1px solid var(--line);
+.peek-heading {
+  display: grid;
+  grid-template-columns: clamp(90px, 26vw, 128px) minmax(0, 1fr) 38px;
+  gap: 12px;
+  align-items: center;
 }
-#peek-options small {
-  display: block;
-  font: normal 0.77rem system-ui;
-  color: var(--muted);
-  margin-top: 4px;
+#peek-art {
+  aspect-ratio: 4/3;
+  background: url('../assets/marker-plates.webp') no-repeat;
+  background-size: 300% 400%;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px #eac38e55;
+  position: relative;
 }
-#peek-options button:is([aria-current='true'], :hover) {
-  background: var(--card);
-  color: var(--accent);
-}
-@media (max-width: 350px) {
-  #peek-select {
-    font-size: 0.78rem;
-  }
-  .peek-header {
-    padding-inline: 6px;
-  }
-}
-.peek-header button {
-  background: none;
-  color: var(--ink);
-  width: 44px;
-  height: 44px;
-  flex: none;
-  border: none;
-  border-radius: 50%;
-  padding: 0;
-  font: normal 30px/1 system-ui;
-}
-.peek-header button:active {
-  background: var(--light);
+#peek-art::after {
+  content: 'Illustration';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 2px 5px;
+  background: #19180feb;
+  border-radius: 5px 0 6px 0;
+  font: 500 10px/1.2 system-ui;
+  color: #fff5dc;
 }
 #peek-close {
-  margin-left: auto;
-  font-size: 23px;
-  background: var(--deep);
+  align-self: start;
+  background: var(--card);
+  border-radius: 50%;
+  font: normal 25px/1 system-ui;
+  color: var(--ink);
+  margin: -6px 0 0 -4px;
 }
-#peek-body {
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding: 21px 22px 12px;
+#peek-meta {
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--accent);
 }
 #peek-name {
+  margin: 5px 0 0;
   font:
-    normal clamp(1.6rem, 5vw, 2.1rem) / 1.12 Georgia,
+    normal clamp(1.32rem, 5.5vw, 1.75rem) / 1.1 Georgia,
     serif;
-  margin: 9px 0 14px;
+  overflow-wrap: anywhere;
+  letter-spacing: -0.02em;
 }
 #peek-body p {
   font:
-    normal 1.1rem/1.52 Georgia,
+    normal 1.08rem/1.43 Georgia,
     serif;
-  margin: 0 0 10px;
+  margin: 14px 0 3px;
   overflow-wrap: anywhere;
 }
-#peek-body summary,
-#peek-source {
-  cursor: pointer;
-  padding: 12px 0;
-  color: var(--accent);
+#peek-body #peek-rest {
+  font-size: 1rem;
+  margin: 0 0 12px;
 }
-#peek-source {
-  display: inline-block;
-  font-size: 0.85rem;
+.peek-secondary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  float: right;
+}
+#peek-save[aria-pressed='true']::before {
+  content: '✓ ';
+}
+#peek-source,
+#peek-more summary,
+#peek-save {
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 0.84rem;
+  line-height: 44px;
+}
+#peek-more summary {
+  width: fit-content;
+  min-height: 44px;
+}
+#peek-more {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+#peek-rest {
+  clear: both;
 }
 .peek-actions {
-  padding: 14px 18px calc(14px + env(safe-area-inset-bottom));
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  display: flex;
+  gap: 8px;
   border-top: 1px solid var(--line);
 }
 .peek-actions > * {
@@ -2005,8 +2015,11 @@ html {
   flex: 1;
   display: grid;
   place-items: center;
-  padding: 10px 7px;
+  padding: 9px 4px;
   white-space: nowrap;
+}
+.peek-actions #peek-maps {
+  flex: 1.32;
 }
 #peek-status:not(:empty) {
   font-size: 0.85rem;
@@ -2021,17 +2034,29 @@ html {
     border-radius: 19px 19px 0 0;
   }
   .peek-panel {
-    max-height: 72dvh;
+    max-height: 78dvh;
   }
-  .peek-header {
-    padding: 10px;
-    gap: 4px;
+  #peek-body {
+    padding: 16px 15px 5px;
   }
   .peek-actions {
     padding-inline: 10px;
   }
   .peek-actions > * {
-    font-size: 0.89rem;
+    font-size: 0.86rem;
+  }
+}
+@media (max-width: 368px) {
+  #peek-source,
+  #peek-more summary,
+  #peek-save {
+    font-size: 0.75rem;
+  }
+  .peek-secondary {
+    gap: 6px;
+  }
+  .peek-actions > * {
+    font-size: 0.78rem;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

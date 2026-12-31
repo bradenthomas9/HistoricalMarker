@@ -1,39 +1,48 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { groupMarkers, orderedMarkers } from '../src/marker-picker.js';
-
+import { visibleDots, nearestDot } from '../src/marker-picker.js';
+import { shortPreview, illustration, cleanReading } from '../src/previews.js';
 function hit(id, x, y) {
-  return { x, y, m: { id, name: 'Marker ' + id, alongKm: id } };
+  return { x, y, m: { id, name: 'Marker ' + id } };
 }
-
-test('touch areas never overlap and each underlying record appears once', () => {
-  const points = Array.from({ length: 550 }, (_, i) =>
-    hit(i, 32 + ((i * 19) % 300), 38 + ((i * 67) % 200)),
-  );
-  const groups = groupMarkers(points);
+test('crowded locations prioritize the current marker, saved places, then readings', () => {
+  const all = [hit('a', 45, 50), hit('b', 45, 50), hit('c', 50, 50), hit('d', 87, 50)];
+  const selected = (m) => m.id === 'b';
+  assert.deepEqual(visibleDots(all, 'a', selected, { c: 'text' }), [all[0], all[3]]);
+  assert.deepEqual(visibleDots(all, null, selected, { c: 'text' }), [all[1], all[3]]);
   assert.deepEqual(
-    groups.flatMap((g) => g.items).sort((a, b) => a.m.id - b.m.id),
-    points,
+    visibleDots(all, null, () => false, { c: 'text' }),
+    [all[2], all[3]],
   );
-  for (const [i, a] of groups.entries()) {
-    for (const b of groups.slice(i + 1)) {
-      assert.ok(Math.abs(a.x - b.x) >= 44 || Math.abs(a.y - b.y) >= 44);
-    }
-    assert.ok(a.items.every((h) => Math.abs(h.x - a.x) < 44 && Math.abs(h.y - a.y) < 44));
-  }
+  assert.equal(all.length, 4);
 });
-
-test('coincident markers can be picked individually including records without text', () => {
-  const points = [hit(3, 50, 50), hit(1, 50, 50), hit(2, 50, 50)];
-  const groups = groupMarkers(points);
-  assert.equal(groups.length, 1);
-  assert.deepEqual(
-    orderedMarkers(groups[0].items, { 2: 'Two', 3: 'Three' }).map((m) => m.id),
-    [2, 3, 1],
+test('overlapping tap areas open only the nearest dot and ignore empty space', () => {
+  const dots = [hit(1, 44, 44), hit(2, 68, 44)];
+  assert.equal(nearestDot(dots, 55, 44).m.id, 1);
+  assert.equal(nearestDot(dots, 57, 44).m.id, 2);
+  assert.equal(nearestDot(dots, 35, 28).m.id, 1);
+  assert.equal(nearestDot(dots, 20, 44), undefined);
+});
+test('Ellis County previews correct shorthand and give each subject its own plate', () => {
+  const house = { id: '5139007064', name: 'Fry–Butcher House', sourceUrl: 'atlas' };
+  const court = { id: '5139007091', name: 'Ellis County Courthouse', sourceUrl: 'atlas' };
+  assert.match(shortPreview(house, '150 arces'), /150 acres/);
+  assert.match(shortPreview(court, 'Built in 1895.'), /the east door/);
+  assert.equal(illustration(house).index, 0);
+  assert.equal(illustration(court).index, 1);
+  assert.equal(cleanReading('150 arces'), '150 acres');
+  assert.equal(shortPreview({ ...house, sample: true }, 'An original sample.'), 'An original sample.');
+});
+test('short previews keep names intact, avoid clipped clauses and preserve catalog-only records', () => {
+  const line = 'Dr. J. C. Brown came to St. Louis in 1885.';
+  assert.equal(shortPreview({}, line + ' The ' + 'word '.repeat(80) + '.'), line);
+  assert.equal(
+    shortPreview({}, 'Built 1895. The courthouse opened to the public in 1897.'),
+    'The courthouse opened to the public in 1897.',
   );
-});
-
-test('separate points stay separate at exactly one target width', () => {
-  assert.equal(groupMarkers([hit(1, 0, 0), hit(2, 44, 0), hit(3, 0, 44)]).length, 3);
-  assert.deepEqual(groupMarkers([]), []);
+  assert.equal(
+    shortPreview({ category: 'education', markerYear: '1978' }, 'Built 1901.'),
+    'education · Marker year 1978',
+  );
+  assert.doesNotMatch(shortPreview({}, 'x '.repeat(300)), /…/);
 });

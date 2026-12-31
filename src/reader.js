@@ -1,6 +1,8 @@
+import { spokenYears } from './spoken-years.js';
+import { shortPreview, cleanReading } from './previews.js';
 import { narrator } from './narrator.js';
 import { KM_PER_MILE } from './geo.js';
-import { closestUnheard, opening, pickStory } from './stories.js';
+import { closestUnheard, pickStory } from './stories.js';
 
 export function createReader(seen, persist, save, saved, directions, landscape) {
   const $ = (id) => document.getElementById(id);
@@ -60,11 +62,16 @@ export function createReader(seen, persist, save, saved, directions, landscape) 
     if (!canSpeak || audio) return stop();
     const marker = preview || current;
     const control = $(preview ? 'peek-listen' : full ? 'long-read' : 'listen');
-    const prompt =
+    const prompt = spokenYears(
       intro ||
-      marker.name +
-        '. ' +
-        (full ? texts[marker.id] : preview ? $('peek-lead').textContent : $('excerpt').textContent);
+        marker.name +
+          '. ' +
+          (full
+            ? cleanReading(texts[marker.id])
+            : preview
+              ? $('peek-lead').textContent
+              : $('excerpt').textContent),
+    );
     if (voice.value !== 'device') {
       audio = {};
       control.textContent = 'Stop audio';
@@ -108,16 +115,18 @@ export function createReader(seen, persist, save, saved, directions, landscape) 
       (Number.isFinite(marker.alongKm)
         ? 'Mile ' + Math.round(marker.alongKm / KM_PER_MILE) + ' · '
         : '') +
-      (marker.sample ? 'Demo summary' : 'Atlas excerpt');
-    $('excerpt').textContent = opening(texts[marker.id]);
-    const lead = $('excerpt').textContent.replace(/…$/, '');
-    const rest = texts[marker.id].slice(lead.length).trim();
-    $('inscription').textContent = rest;
-    $('inscription').hidden = !rest;
-    $('deep').querySelector('summary').textContent = rest ? 'Tell me more' : 'Source & directions';
-    $('long-read').hidden = !rest || !canSpeak;
+      (marker.sample ? 'Demo summary' : 'Marker preview');
+    const original = texts[marker.id];
+    $('excerpt').textContent = shortPreview(marker, original);
+    $('inscription').textContent = original;
+    $('inscription').hidden = false;
+    $('deep').querySelector('summary').textContent = marker.sample
+      ? 'Full summary & directions'
+      : 'Original inscription & directions';
+    $('long-read').hidden = !canSpeak;
     $('atlas').href = marker.sourceUrl;
     $('navigate').href = directions(marker);
+    $('navigate-waze').href = directions(marker, 'waze');
     $('keep').textContent = saved.has(marker.id) ? 'Saved' : 'Save';
   }
   $('listen').onclick = () => play();

@@ -1,6 +1,12 @@
 # HistoryRoute release notes
 
 
+## 0.6.3 · Illustrated marker previews
+
+- Tap an individual dot for an illustrated preview. Zoom and drag to explore dense areas.
+- Choose Apple Maps or Waze from the marker, list or route.
+- Read short, edited highlights alongside unaltered source text. Narrators pronounce historical years and decades separately from measurements.
+
 ## 0.6.2 · In-place marker browsing
 
 - Open a map point or list entry without leaving the current scroll position.
