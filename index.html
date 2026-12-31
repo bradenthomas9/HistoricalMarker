@@ -120,19 +120,6 @@
           <p id="excerpt"></p>
           <div class="actions">
             <button class="action-primary" id="listen">Listen</button
-            ><select id="voice" aria-label="Narrator">
-              <optgroup label="Piper">
-                <option value="piper-ryan">Ryan</option>
-                <option value="piper-lessac">Lessac</option>
-              </optgroup>
-              <optgroup label="Kokoro">
-                <option value="af_heart">Heart</option>
-                <option value="am_michael">Michael</option>
-                <option value="af_bella">Bella</option>
-                <option value="am_fenrir">Fenrir</option>
-              </optgroup>
-              <option value="device">Device voice</option></select
-            ><button class="action" id="surprise">Surprise me</button
             ><button class="action" id="keep">Save</button>
           </div>
           <p id="voice-status" role="status" class="subtle"></p>
@@ -147,14 +134,31 @@
               ><a class="action" id="navigate-waze" target="_blank" rel="noopener noreferrer">Waze ↗</a>
             </div>
           </details>
-          <div id="drive-tools">
-            <button id="drive" class="action">Start drive</button>
-            <p class="subtle">Start while parked. Keep the screen on and this page open.</p>
-          </div>
+          <details id="audio-options">
+            <summary id="audio-summary">Voice &amp; drive</summary>
+            <label for="voice">Narrator</label>
+            <select id="voice" aria-label="Narrator">
+              <optgroup label="95 MB">
+                <option value="piper-ryan">Ryan</option>
+                <option value="piper-lessac">Lessac</option>
+              </optgroup>
+              <optgroup label="115 MB">
+                <option value="af_heart">Heart</option>
+                <option value="am_michael">Michael</option>
+                <option value="af_bella">Bella</option>
+                <option value="am_fenrir">Fenrir</option>
+              </optgroup>
+              <option value="device">Device voice</option></select>
+            <p class="subtle" id="download-note"></p>
+            <div id="drive-tools">
+              <button id="drive" class="action">Start drive</button>
+              <p class="subtle">Start while parked. Keep this page open and the screen on.</p>
+            </div>
+          </details>
           <div id="drive-status" role="status"></div>
         </article>
         <details id="trip-brief" class="trip-brief" hidden>
-          <summary>Trip stops <span id="trip-count" class="subtle">0 / 3 stops</span></summary>
+          <summary>Trip stops <span id="trip-count" class="subtle"></span></summary>
           <div id="trip-stops"></div>
           <div id="trip-actions" class="actions"></div>
           <p class="subtle">
@@ -168,7 +172,10 @@
         </div>
       </section>
       <details class="preferences" id="preferences-panel">
-        <summary class="filter-summary">Interests <span id="filter-count"></span></summary>
+        <summary class="filter-summary">Search &amp; interests <span id="filter-count"></span></summary>
+        <label class="search-label" for="search">Find a place or subject</label
+        ><input id="search" type="search" placeholder="Fulton Mansion, Rockport, railroads…" />
+        <div id="place-results" aria-live="polite" hidden></div>
         <div class="section-head">
           <h2>Explore your interests</h2>
           <button id="clear" class="text-btn">Clear interests</button>
@@ -178,8 +185,6 @@
           <label><input type="checkbox" id="hide-cemeteries" checked /> Skip cemeteries</label
           ><label><input type="checkbox" id="hide-difficult" /> Skip fatal events</label>
         </div>
-        <label class="search-label" for="search">Find a place or subject</label
-        ><input id="search" type="search" placeholder="Railroads, architecture, Caddo…" />
       </details>
       <section class="discovery">
         <div id="map-wrap" class="map-wrap">

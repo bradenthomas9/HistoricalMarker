@@ -2070,3 +2070,69 @@ html {
     }
   }
 }
+
+#place-results {
+  margin: 8px 0 16px;
+  padding: 6px 12px;
+  background: var(--deep);
+  border-radius: 8px;
+}
+#place-results button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+#place-results small {
+  color: var(--muted);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* Keep the reading and playback controls together at every width. */
+#story {
+  display: block;
+  border: 0;
+  border-radius: 10px;
+  padding: clamp(14px, 3vw, 23px);
+  margin-block: 10px;
+}
+#story #place { letter-spacing: .02em; font-size: .8rem; }
+#story #story-title { font-size: clamp(1.35rem, 3.4vw, 2rem); margin: 6px 0; }
+#story #excerpt { font-size: 1.04rem; line-height: 1.43; margin: 8px 0 12px; }
+#story > .actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+#story > .actions > button {
+  width: auto;
+  padding: 8px 3px;
+  font-size: .88rem;
+}
+#story > .actions #listen { padding-inline: 17px; border-radius: 22px; }
+#story > .actions .action {
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font-weight: 500;
+}
+#story > .actions .action:hover { color: var(--accent); }
+#story > details:not([open]) { display: inline-block; }
+#story #deep summary, #audio-options summary {
+  padding: 13px 0;
+  color: var(--muted);
+  font-size: .83rem;
+  font-weight: 500;
+  cursor: pointer;
+  min-height: 44px;
+}
+#story #deep summary { margin-right: 14px; }
+#story #voice { margin-left: 8px; }
+#story #drive-tools { margin-top: 10px; }
+#story #download-note:empty { display: none; }
+#story #voice-status:not(:empty) { margin-top: 6px; }
