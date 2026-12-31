@@ -38,3 +38,13 @@ test('marker import handles names and rejects invalid points', () => {
   assert.equal(readMarkers(f)[0].name,'A');
   assert.throws(()=>readMarkers({type:'FeatureCollection',features:[{geometry:{type:'Point',coordinates:[1,200]}}]}));
 });
+
+test('import preserves factual marker metadata and only Atlas source links', () => {
+  const f={type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'Point',coordinates:[-97,31]},properties:{name:'Example',county:'Travis',marker_year:1970,source_url:'https://atlas.thc.texas.gov/Details/5000000001'}}]};
+  const marker=readMarkers(f)[0];
+  assert.equal(marker.county,'Travis');
+  assert.equal(marker.markerYear,'1970');
+  assert.equal(marker.sourceUrl,'https://atlas.thc.texas.gov/Details/5000000001');
+  f.features[0].properties.source_url='javascript:alert(1)';
+  assert.equal(readMarkers(f)[0].sourceUrl,null);
+});

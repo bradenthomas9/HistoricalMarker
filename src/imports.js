@@ -9,6 +9,17 @@ export function readRoute(data) {
   return geometry.coordinates.map(p => p.slice(0, 2));
 }
 
+function atlasSource(value) {
+  if (typeof value !== 'string') return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol === 'https:' && url.hostname === 'atlas.thc.texas.gov' &&
+        !url.username && !url.password && !url.port &&
+        /^\/Details\/[0-9]{10}$/.test(url.pathname)) return url.href;
+  } catch { /* invalid source URL */ }
+  return null;
+}
+
 export function readMarkers(data) {
   if (data?.type !== 'FeatureCollection' || !Array.isArray(data.features)) {
     throw new Error('Import a GeoJSON FeatureCollection of Point features.');
@@ -24,6 +35,11 @@ export function readMarkers(data) {
       name: String(p.name ?? p.title ?? p.Name ?? 'Unnamed marker'),
       category: String(p.category ?? 'Uncategorized'),
       description: String(p.description ?? ''),
+      sourceUrl: atlasSource(p.source_url),
+      county: typeof p.county === 'string' ? p.county : '',
+      markerYear: p.marker_year == null ? '' : String(p.marker_year),
+      condition: typeof p.condition === 'string' ? p.condition : '',
+      access: typeof p.access === 'string' ? p.access : '',
       coordinates: feature.geometry.coordinates.slice(0, 2)
     };
   });

@@ -15,7 +15,7 @@ Version 0.1.0 is an offline-first technical prototype, not a navigation app. The
 Requires Python 3 and Node.js 22 or newer. No npm installation or API keys needed.
 
 ```bash
-python3 -m http.server 8000
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
 Open http://localhost:8000. Use the distance slider and category selector to explore the demo, choose a marker to highlight it, or import your own authorized route and marker GeoJSON.
@@ -24,6 +24,7 @@ Run tests:
 
 ```bash
 npm test
+python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
 ## Architecture
@@ -43,6 +44,10 @@ All coordinates use WGS84 longitude, latitude. The regional segment projection i
 ## Data sources and roadmap
 
 See [data sources](docs/data-sources.md) and [roadmap](docs/roadmap.md). Official marker reuse terms and production routing services must be confirmed before release.
+
+## Statewide Texas data pipeline
+
+See the [statewide import guide](docs/texas-import.md). The metadata-only importer validates complete authorized statewide snapshots, reports missing and conflicting records, and creates an SQLite RTree index for geographic queries. It exports app-ready GeoJSON with direct Atlas record links. No official source dataset is bundled or live-tested yet.
 
 ## Development
 

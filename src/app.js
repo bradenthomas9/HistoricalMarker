@@ -66,17 +66,36 @@ function render() {
     const name=document.createElement('span');name.textContent=m.name;
     const dist=document.createElement('small');dist.textContent=(m.distanceKm/KM_PER_MILE).toFixed(1)+' mi away';
     title.append(name,dist);
-    const meta=document.createElement('span');meta.className='marker-meta';meta.textContent=m.category+' · Mile '+Math.round(m.alongKm/KM_PER_MILE)+(markersDemo?' · Demo':' · Imported');
+    const meta=document.createElement('span');meta.className='marker-meta';meta.textContent=m.category+' · Mile '+Math.round(m.alongKm/KM_PER_MILE)+(m.county?' · '+m.county:'')+(markersDemo?' · Demo':' · Imported');
     button.append(title,meta);
     if (m.id===selected && m.description) {const detail=document.createElement('span');detail.className='marker-details';detail.textContent=m.description;button.append(detail);}
     button.addEventListener('click',()=>{selected=selected===m.id?null:m.id;render();[...list.children].find(b=>b.getAttribute('aria-pressed')==='true')?.focus();});
     list.append(button);
   });
+  const sourcePanel=$('marker-source');
+  sourcePanel.replaceChildren();
+  const active=matches.find(m=>m.id===selected);
+  sourcePanel.hidden=!active;
+  if (active) {
+    const facts=document.createElement('p');
+    facts.className='muted';
+    facts.textContent=[
+      active.markerYear && 'Marker installed: '+active.markerYear,
+      active.condition && 'Recorded condition: '+active.condition,
+      active.access && 'Recorded access: '+active.access
+    ].filter(Boolean).join(' · ') || (markersDemo?'Fabricated example marker.':'No additional source metadata available.');
+    sourcePanel.append(facts);
+    if(active.sourceUrl){
+      const a=document.createElement('a');a.href=active.sourceUrl;a.target='_blank';a.rel='noopener noreferrer';
+      a.textContent='Open original Texas Historic Sites Atlas record ↗';
+      sourcePanel.append(a);
+    }
+  }
   draw(matches);
 }
 
 function report() {
-  $('messages').textContent=(routeDemo?'Illustrative demo route':'Imported route geometry')+' · '+(markersDemo?'Fabricated demo markers':'User-imported markers; source not verified')+'. Distances are estimated straight-line proximity, not driving time.';
+  $('messages').textContent=(routeDemo?'Illustrative demo route':'Imported route geometry')+' · '+(markersDemo?'Fabricated demo markers':'User-imported markers; verify source and permissions')+'. Distances are estimated straight-line proximity, not driving time.';
 }
 async function importFile(event, parser, apply) {
   const file=event.target.files[0]; if(!file)return;
