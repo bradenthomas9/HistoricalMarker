@@ -82,8 +82,7 @@ export function markerPicker({ reader, readings, directions, highlight, saved, s
   };
   const status = $('voice-status');
   const observer = new MutationObserver(() => {
-    $('peek-status').textContent =
-      sheet.open && $('peek-listen').textContent === 'Stop audio' ? status.textContent : '';
+    $('peek-status').textContent = sheet.open ? status.textContent : '';
   });
   for (const node of [status, $('peek-listen')])
     observer.observe(node, { childList: true, subtree: true, characterData: true });

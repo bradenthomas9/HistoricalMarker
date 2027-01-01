@@ -63,7 +63,7 @@
       </section>
       <section class="trip" aria-label="Explore Texas">
         <div class="tabs">
-          <button id="route-tab" aria-pressed="true">Along a route</button
+          <button id="route-tab" aria-pressed="true">Route</button
           ><button id="state-tab" aria-pressed="false">Explore Texas</button
           ><button id="nearby-tab" aria-pressed="false">Near me</button>
         </div>
@@ -105,100 +105,115 @@
         </div>
         <div id="road-controls">
           <button id="road-route" class="action-primary">Get road route</button
-          ><span class="subtle" id="road-consent">Sends both cities to OSRM.</span
-          ><span id="road-credit" class="subtle" hidden
-            >OSRM · ©
-            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"
-              >OpenStreetMap contributors</a
-            ></span
-          >
-        </div>
-        <p id="read-status" class="subtle" role="status">Loading Atlas readings…</p>
-        <article id="story" hidden>
-          <div class="marker-meta" id="place"></div>
-          <h2 id="story-title"></h2>
-          <p id="excerpt"></p>
-          <div class="actions">
-            <button class="action-primary" id="listen">Listen</button
-            ><button class="action" id="keep">Save</button>
-          </div>
-          <p id="voice-status" role="status" class="subtle"></p>
-          <details id="deep">
-            <summary>Tell me more</summary>
-            <p id="inscription"></p>
-            <div class="actions">
-              <button id="long-read" class="action">Listen to full text</button
-              ><a class="action" id="atlas" target="_blank" rel="noopener noreferrer"
-                >Texas Historical Commission</a
-              ><a class="action" id="navigate" target="_blank" rel="noopener noreferrer">Apple Maps ↗</a
-              ><a class="action" id="navigate-waze" target="_blank" rel="noopener noreferrer">Waze ↗</a>
-            </div>
-          </details>
-          <details id="audio-options">
-            <summary id="audio-summary">Voice &amp; drive</summary>
-            <label for="voice">Narrator</label>
-            <select id="voice" aria-label="Narrator">
-              <optgroup label="95 MB">
-                <option value="piper-ryan">Ryan</option>
-                <option value="piper-lessac">Lessac</option>
-              </optgroup>
-              <optgroup label="115 MB">
-                <option value="af_heart">Heart</option>
-                <option value="am_michael">Michael</option>
-                <option value="af_bella">Bella</option>
-                <option value="am_fenrir">Fenrir</option>
-              </optgroup>
-              <option value="device">Device voice</option></select>
-            <p class="subtle" id="download-note"></p>
-            <div id="drive-tools">
-              <button id="drive" class="action">Start drive</button>
-              <p class="subtle">Start while parked. Keep this page open and the screen on.</p>
-            </div>
-          </details>
-          <div id="drive-status" role="status"></div>
-        </article>
-        <details id="trip-brief" class="trip-brief" hidden>
-          <summary>Trip stops <span id="trip-count" class="subtle"></span></summary>
-          <div id="trip-stops"></div>
-          <div id="trip-actions" class="actions"></div>
-          <p class="subtle">
-            Apple Maps supports up to three stops here on iOS 18.4 or later. Waze starts at your current
-            location and opens one destination at a time.
-          </p>
-        </details>
-        <div id="radius-fields" class="radius">
-          <label for="radius">Search distance <strong id="radius-value">5 mi</strong></label
-          ><input id="radius" type="range" min="1" max="30" value="5" />
+          ><span class="subtle" id="road-consent">Sends both cities to OSRM.</span>
         </div>
       </section>
-      <details class="preferences" id="preferences-panel">
-        <summary class="filter-summary">Search &amp; interests <span id="filter-count"></span></summary>
-        <label class="search-label" for="search">Find a place or subject</label
-        ><input id="search" type="search" placeholder="Fulton Mansion, Rockport, railroads…" />
+      <section class="finder" aria-label="Marker search">
+        <input
+          id="search"
+          type="search"
+          aria-label="Find a place or subject"
+          placeholder="Search Texas markers"
+          autocomplete="off"
+        />
+        <button id="filters" aria-controls="preferences-panel" aria-expanded="false">
+          Filters<span id="filter-count"></span>
+        </button>
         <div id="place-results" aria-live="polite" hidden></div>
-        <div class="section-head">
-          <h2>Explore your interests</h2>
-          <button id="clear" class="text-btn">Clear interests</button>
-        </div>
-        <div id="interests" class="chips"></div>
-        <div class="avoid">
-          <label><input type="checkbox" id="hide-cemeteries" checked /> Skip cemeteries</label
-          ><label><input type="checkbox" id="hide-difficult" /> Skip fatal events</label>
-        </div>
-      </details>
-      <section class="discovery">
-        <div id="map-wrap" class="map-wrap">
-          <div class="route-surface">
-            <canvas id="map" aria-label="Route and matching historical markers"></canvas>
-            <div id="route-pins" role="group" aria-label="Explore map markers"></div>
+        <div class="preferences" id="preferences-panel" hidden>
+          <div class="section-head">
+            <h2>Explore your interests</h2>
+            <button id="clear" class="text-btn">Clear interests</button>
           </div>
-          <div class="map-label">
-            <span>Tap a dot</span
-            ><span class="zoom-tools"
-              ><button type="button" id="map-out" aria-label="Zoom out">−</button
-              ><button type="button" id="map-fit">Fit</button
-              ><button type="button" id="map-in" aria-label="Zoom in">+</button></span
-            ><span id="map-mode-label">Road overview</span>
+          <div id="interests" class="chips"></div>
+          <div class="avoid">
+            <label><input type="checkbox" id="hide-cemeteries" checked /> Skip cemeteries</label
+            ><label><input type="checkbox" id="hide-difficult" /> Skip fatal events</label>
+          </div>
+        </div>
+      </section>
+      <section class="discovery">
+        <div class="roadside">
+          <div id="map-wrap" class="map-wrap">
+            <div class="route-surface">
+              <canvas id="map" aria-label="Route and matching historical markers"></canvas>
+              <div id="route-pins" role="group" aria-label="Explore map markers"></div>
+            </div>
+            <div class="map-label">
+              <span>Tap a dot</span
+              ><span class="zoom-tools"
+                ><button type="button" id="map-out" aria-label="Zoom out">−</button
+                ><button type="button" id="map-fit">Fit</button
+                ><button type="button" id="map-in" aria-label="Zoom in">+</button></span
+              ><span id="map-mode-label">Road overview</span>
+            </div>
+            <span id="road-credit" class="subtle" hidden
+              >OSRM · ©
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"
+                >OpenStreetMap contributors</a
+              ></span
+            >
+          </div>
+          <p id="read-status" class="subtle" role="status">Loading Atlas readings…</p>
+          <article id="story" hidden>
+            <div class="marker-meta" id="place"></div>
+            <h2 id="story-title"></h2>
+            <p id="excerpt"></p>
+            <div class="actions">
+              <button class="action-primary" id="listen">Listen</button
+              ><button class="action" id="keep">Save</button>
+            </div>
+            <p id="voice-status" role="status" class="subtle"></p>
+            <details id="deep">
+              <summary>Tell me more</summary>
+              <p id="inscription"></p>
+              <div class="actions">
+                <button id="long-read" class="action">Listen to full text</button
+                ><a class="action" id="atlas" target="_blank" rel="noopener noreferrer"
+                  >Texas Historical Commission</a
+                ><a class="action" id="navigate" target="_blank" rel="noopener noreferrer"
+                  >Apple Maps ↗</a
+                ><a class="action" id="navigate-waze" target="_blank" rel="noopener noreferrer"
+                  >Waze ↗</a
+                >
+              </div>
+            </details>
+            <details id="audio-options">
+              <summary id="audio-summary">Voice &amp; drive</summary>
+              <label for="voice">Narrator</label>
+              <select id="voice" aria-label="Narrator">
+                <optgroup label="95 MB">
+                  <option value="piper-ryan">Ryan</option>
+                  <option value="piper-lessac">Lessac</option>
+                </optgroup>
+                <optgroup label="115 MB">
+                  <option value="af_heart">Heart</option>
+                  <option value="am_michael">Michael</option>
+                  <option value="af_bella">Bella</option>
+                  <option value="am_fenrir">Fenrir</option>
+                </optgroup>
+                <option value="device">Device voice</option>
+              </select>
+              <p class="subtle" id="download-note"></p>
+              <div id="drive-tools">
+                <button id="drive" class="action">Start drive</button>
+                <p class="subtle">Start while parked. Keep this page open and the screen on.</p>
+              </div>
+            </details>
+            <div id="drive-status" role="status"></div>
+          </article>
+          <details id="trip-brief" class="trip-brief" hidden>
+            <summary>Trip stops <span id="trip-count" class="subtle"></span></summary>
+            <div id="trip-stops"></div>
+            <div id="trip-actions" class="actions"></div>
+            <p class="subtle">
+              Apple Maps supports up to three stops here on iOS 18.4 or later. Waze starts at your
+              current location and opens one destination at a time.
+            </p>
+          </details>
+          <div id="radius-fields" class="radius">
+            <label for="radius">Search distance <strong id="radius-value">5 mi</strong></label
+            ><input id="radius" type="range" min="1" max="30" value="5" />
           </div>
         </div>
         <div class="finds">
@@ -267,12 +282,14 @@
           </div>
           <p id="peek-lead"></p>
           <div class="peek-secondary">
+            <button id="peek-stop" hidden>Add stop</button>
             <button id="peek-save" aria-pressed="false">Save</button>
             <a id="peek-source" target="_blank" rel="noopener noreferrer">Atlas record ↗</a>
           </div>
           <details id="peek-more">
             <summary>Original inscription</summary>
             <p id="peek-rest"></p>
+            <p class="subtle" id="peek-record"></p>
           </details>
         </div>
         <div id="peek-status" role="status"></div>
