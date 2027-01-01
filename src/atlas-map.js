@@ -25,7 +25,16 @@ export function countyShapes(collection) {
 
 export function plotRoute(
   canvas,
-  { route, markers, region, counties, labels, live, view = { zoom: 1, x: 0, y: 0 } },
+  {
+    route,
+    markers,
+    boundsMarkers = markers,
+    region,
+    counties,
+    labels,
+    live,
+    view = { zoom: 1, x: 0, y: 0 },
+  },
 ) {
   const w = canvas.clientWidth,
     h = canvas.clientHeight;
@@ -36,7 +45,7 @@ export function plotRoute(
   const ctx = canvas.getContext('2d');
   ctx.scale(d, d);
   const [paper, fill, gold] = fieldGuide[region].palette;
-  const points = route.concat(markers.map((m) => m.coordinates));
+  const points = route.concat(boundsMarkers.map((m) => m.coordinates));
   const xs = points.map((p) => p[0]),
     ys = points.map((p) => p[1]);
   const lo = Math.min(...xs),

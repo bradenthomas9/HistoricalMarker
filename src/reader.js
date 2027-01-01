@@ -1,6 +1,6 @@
 import { spokenYears } from './spoken-years.js';
 import { shortPreview, cleanReading } from './previews.js';
-import { narrator } from './narrator.js';
+import { narrator, phrases } from './narrator.js';
 import { KM_PER_MILE } from './geo.js';
 import { closestUnheard } from './stories.js';
 
@@ -42,6 +42,7 @@ export function createReader(seen, persist, save, saved, directions, landscape) 
       synth?.cancel();
       local.stop();
     }
+    $('voice-status').textContent = '';
     $('peek-listen').textContent = 'Listen';
     $('listen').textContent = 'Listen';
     $('long-read').textContent = 'Listen to full text';
@@ -66,7 +67,7 @@ export function createReader(seen, persist, save, saved, directions, landscape) 
     const prompt = spokenYears(
       intro ||
         marker.name +
-          '. ' +
+          (/[.!?]$/.test(marker.name) ? ' ' : '. ') +
           (full
             ? cleanReading(texts[marker.id])
             : preview
@@ -83,8 +84,12 @@ export function createReader(seen, persist, save, saved, directions, landscape) 
       );
       return;
     }
-    if (!synth) return endDrive('Device speech is unavailable.');
-    const chunks = prompt.match(/[\s\S]{1,160}(?:\s|$)|\S{1,160}/g);
+    function deviceError() {
+      endDrive();
+      $('voice-status').textContent = 'Device speech unavailable. Choose another narrator under Voice.';
+    }
+    if (!synth) return deviceError();
+    const chunks = phrases(prompt);
     function next() {
       if (!chunks.length) {
         finished(marker, intro);
@@ -97,9 +102,13 @@ export function createReader(seen, persist, save, saved, directions, landscape) 
         if (audio === line) next();
       };
       line.onerror = () => {
-        if (audio === line) endDrive('Audio unavailable. Check your device voice settings.');
+        if (audio === line) deviceError();
       };
-      synth.speak(line);
+      try {
+        synth.speak(line);
+      } catch {
+        deviceError();
+      }
     }
     control.textContent = 'Stop audio';
     next();
@@ -114,7 +123,9 @@ export function createReader(seen, persist, save, saved, directions, landscape) 
       marker.county && marker.county + ' County',
       Number.isFinite(marker.alongKm) && 'Mile ' + Math.round(marker.alongKm / KM_PER_MILE),
       marker.sample && 'Demo',
-    ].filter(Boolean).join(' · ');
+    ]
+      .filter(Boolean)
+      .join(' · ');
     const original = texts[marker.id];
     $('excerpt').textContent = shortPreview(marker, original);
     $('inscription').textContent = original;
@@ -196,7 +207,8 @@ export function createReader(seen, persist, save, saved, directions, landscape) 
       pool = next;
       $('story').hidden = !pool.length;
       $('drive-tools').hidden = !route;
-      $('audio-summary').textContent = watcher != null ? 'Drive active' : route ? 'Voice & drive' : 'Voice';
+      $('audio-summary').textContent =
+        watcher != null ? 'Drive active' : route ? 'Voice & drive' : 'Voice';
       if (!pool.length) {
         current = null;
         return;

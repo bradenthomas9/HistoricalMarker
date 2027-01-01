@@ -1,13 +1,33 @@
+// Keep initials, honorifics, and decimals with their sentence. Prefer a
+// breath at punctuation over splitting a sentence at a fixed character count.
+const sentences = new Intl.Segmenter('en', { granularity: 'sentence' });
+const abbreviation =
+  /(?:^|\s)(?:[A-Z]|St|Mt|Ft|Dr|Rev|Mrs?|Ms|Gen|Gov|Col|Lt|Capt|Sgt|Hon|Jan|Feb|Mar|Apr|Aug|Sept?|Oct|Nov|Dec|Jr|Sr|No|[A-Z]\.[A-Z])\.\s*$/;
+
 export function phrases(text) {
-  const parts = text.match(/[^.!?]+[.!?]+\s*|[^.!?]+$/g) || [text];
   const chunks = [];
-  for (const part of parts) {
-    for (const piece of part.match(/[\s\S]{1,180}(?:\s|$)|\S{1,180}/g) || []) {
-      if (chunks.length && chunks.at(-1).length + piece.length <= 165)
-        chunks[chunks.length - 1] += piece;
-      else chunks.push(piece);
+  let pending = '';
+  function flush() {
+    while (pending.length > 180) {
+      const section = pending.slice(0, 180);
+      const pause = Math.max(
+        section.lastIndexOf(', '),
+        section.lastIndexOf('; '),
+        section.lastIndexOf(': '),
+      );
+      const space = section.lastIndexOf(' ');
+      const cut = pause >= 80 ? pause + 2 : space > 0 ? space + 1 : 180;
+      chunks.push(pending.slice(0, cut));
+      pending = pending.slice(cut);
     }
+    if (pending) chunks.push(pending);
+    pending = '';
   }
+  for (const { segment } of sentences.segment(text)) {
+    if (pending.length + segment.length > 165 && !abbreviation.test(pending)) flush();
+    pending += segment;
+  }
+  flush();
   return chunks;
 }
 
@@ -26,30 +46,29 @@ export function narrator(select, status, device) {
   const hint = () => {
     status.textContent = '';
     const size = select.value.startsWith('piper-') ? 95 : 115;
-    note.textContent = select.value === 'device' || ready
-      ? ''
-      : 'First listen downloads about ' + size + ' MB. Wi-Fi recommended.';
+    note.textContent =
+      select.value === 'device' || ready
+        ? ''
+        : 'First listen downloads about ' + size + ' MB. Wi-Fi recommended.';
   };
   hint();
   function stop() {
     id++;
     clearTimeout(timer);
+    timer = null;
     if (source) {
       source.onended = null;
-      source.stop();
+      if (source.buffer) source.stop();
       source = null;
     }
     hint();
   }
   function speak(text, done, fail) {
     const ticket = ++id;
-    const titleEnd = text.indexOf('. ');
-    const queue =
-      !select.value.startsWith('piper-') && titleEnd > 0 && titleEnd < 65
-        ? [text.slice(0, titleEnd + 1), ...phrases(text.slice(titleEnd + 2))]
-        : phrases(text);
+    const queue = phrases(text);
     const error = () => {
       if (ticket !== id) return;
+      if (context?.state === 'closed') context = null;
       worker?.terminate();
       worker = null;
       ready = false;
@@ -69,6 +88,13 @@ export function narrator(select, status, device) {
       }
       function play() {
         if (ticket !== id || source || !pending) return;
+        try {
+          startBuffer();
+        } catch {
+          error();
+        }
+      }
+      function startBuffer() {
         const { samples, rate } = pending;
         pending = null;
         const buffer = context.createBuffer(1, samples.length, rate);
@@ -87,6 +113,7 @@ export function narrator(select, status, device) {
         source.start();
         request();
       }
+      worker.onmessageerror = error;
       worker.onmessage = ({ data }) => {
         if (ticket !== id || data.id !== ticket) return;
         if (data.error) return error();

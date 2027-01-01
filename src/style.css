@@ -2100,9 +2100,19 @@ html {
   padding: clamp(14px, 3vw, 23px);
   margin-block: 10px;
 }
-#story #place { letter-spacing: .02em; font-size: .8rem; }
-#story #story-title { font-size: clamp(1.35rem, 3.4vw, 2rem); margin: 6px 0; }
-#story #excerpt { font-size: 1.04rem; line-height: 1.43; margin: 8px 0 12px; }
+#story #place {
+  letter-spacing: 0.02em;
+  font-size: 0.8rem;
+}
+#story #story-title {
+  font-size: clamp(1.35rem, 3.4vw, 2rem);
+  margin: 6px 0;
+}
+#story #excerpt {
+  font-size: 1.04rem;
+  line-height: 1.43;
+  margin: 8px 0 12px;
+}
 #story > .actions {
   display: flex;
   align-items: center;
@@ -2112,27 +2122,341 @@ html {
 #story > .actions > button {
   width: auto;
   padding: 8px 3px;
-  font-size: .88rem;
+  font-size: 0.88rem;
 }
-#story > .actions #listen { padding-inline: 17px; border-radius: 22px; }
+#story > .actions #listen {
+  padding-inline: 17px;
+  border-radius: 22px;
+}
 #story > .actions .action {
   background: none;
   border: 0;
   color: var(--ink);
   font-weight: 500;
 }
-#story > .actions .action:hover { color: var(--accent); }
-#story > details:not([open]) { display: inline-block; }
-#story #deep summary, #audio-options summary {
+#story > .actions .action:hover {
+  color: var(--accent);
+}
+#story > details:not([open]) {
+  display: inline-block;
+}
+#story #deep summary,
+#audio-options summary {
   padding: 13px 0;
   color: var(--muted);
-  font-size: .83rem;
+  font-size: 0.83rem;
   font-weight: 500;
   cursor: pointer;
   min-height: 44px;
 }
-#story #deep summary { margin-right: 14px; }
-#story #voice { margin-left: 8px; }
-#story #drive-tools { margin-top: 10px; }
-#story #download-note:empty { display: none; }
-#story #voice-status:not(:empty) { margin-top: 6px; }
+#story #deep summary {
+  margin-right: 14px;
+}
+#story #voice {
+  margin-left: 8px;
+}
+#story #drive-tools {
+  margin-top: 10px;
+}
+#story #download-note:empty {
+  display: none;
+}
+#story #voice-status:not(:empty) {
+  margin-top: 6px;
+}
+
+/* Road atlas: keep the route in reach while browsing the index. */
+.finder {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+.finder > div {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.finder #search {
+  min-height: 46px;
+  min-width: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+}
+.finder #search:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+#filters {
+  min-height: 46px;
+  padding: 0 14px;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--card);
+}
+#filters[aria-expanded='true'] {
+  color: var(--deep);
+  background: var(--accent);
+}
+#place-results {
+  margin: 0;
+}
+.roadside {
+  min-width: 0;
+}
+.roadside .map-wrap {
+  position: static;
+}
+.roadside #story {
+  margin: 10px 0;
+}
+.roadside .radius {
+  padding: 6px 3px;
+}
+.roadside .radius input {
+  min-height: 34px;
+}
+.roadside:has(#map-wrap[hidden]):has(#story[hidden]):has(#radius-fields[hidden]):has(
+    #read-status[hidden]
+  ) {
+  display: none;
+}
+.discovery:has(#map-wrap[hidden]):has(#story[hidden]):has(#radius-fields[hidden]) .finds {
+  grid-column: 1/-1;
+}
+#results {
+  gap: 0;
+}
+#results .marker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  min-width: 0;
+}
+.marker-entry,
+.bookmark {
+  border: 0;
+  background: none;
+  color: var(--ink);
+  padding: 0;
+}
+.marker-entry {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  flex: 1;
+  min-width: 0;
+  padding: 15px 0;
+  text-align: left;
+}
+.entry-art {
+  width: clamp(75px, 8vw, 100px);
+  aspect-ratio: 4/3;
+  flex: none;
+  background: url('../assets/marker-plates.webp') no-repeat;
+  background-size: 300% 400%;
+  border-radius: 8px;
+}
+.entry-label {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+.entry-label .marker-meta,
+.entry-distance {
+  font: 400 0.76rem/1.35 system-ui;
+  color: var(--muted);
+}
+.entry-title {
+  font:
+    normal 1.23rem/1.13 Georgia,
+    serif;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+.bookmark {
+  height: 46px;
+  width: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  fill: none;
+}
+.bookmark[aria-pressed='true'] {
+  color: var(--accent);
+  fill: currentColor;
+}
+#peek .peek-secondary {
+  float: none;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 10px;
+}
+#peek-stop {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  min-height: 44px;
+  font: 600 0.84rem system-ui;
+}
+#peek-body #peek-record {
+  font: 400 0.82rem/1.5 system-ui;
+  color: var(--muted);
+}
+#peek-record:empty {
+  display: none;
+}
+#peek-body #peek-more summary {
+  line-height: 1.4;
+  padding: 11px 0;
+}
+#peek-more[open] summary {
+  position: sticky;
+  top: 0;
+  background: var(--deep);
+}
+#map-wrap #road-credit {
+  display: block;
+  font-size: 0.69rem;
+  text-align: right;
+  padding: 0 12px 9px;
+}
+#map-wrap #road-credit a {
+  color: inherit;
+}
+#map-mode-label {
+  display: none;
+}
+#road-controls:has(#road-route[hidden]):has(#road-consent[hidden]) {
+  display: none;
+}
+#story .marker-meta {
+  color: var(--accent);
+}
+@media (min-width: 761px) {
+  .roadside {
+    position: sticky;
+    top: 12px;
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  .roadside .map-wrap #map {
+    height: clamp(270px, 39vh, 440px);
+  }
+}
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) 35%;
+  }
+  .hero .hero-inner {
+    padding: 10px 0 10px 14px;
+  }
+  .hero .eyebrow {
+    display: none;
+  }
+  .hero .hero-art {
+    max-width: 124px;
+  }
+  .hero .hero-inner h1 {
+    margin: 0 0 6px;
+    font-size: clamp(1.32rem, 5.6vw, 1.65rem);
+  }
+  .hero .hero-inner .field-open {
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-height: 40px;
+  }
+  .trip {
+    padding: 12px 12px 5px;
+  }
+  .trip .route-bottom {
+    margin: 0;
+  }
+  .trip .tabs {
+    margin-bottom: 10px;
+  }
+  .trip #route-actions {
+    margin: 0;
+  }
+  .discovery {
+    margin-top: 9px;
+    gap: 10px;
+  }
+  .finder {
+    margin: 10px 0;
+  }
+  .entry-art {
+    width: clamp(60px, 18vw, 86px);
+  }
+  .entry-title {
+    font-size: 1.1rem;
+  }
+  .marker-entry {
+    gap: 10px;
+  }
+  #results .marker {
+    gap: 0;
+  }
+  #results .bookmark {
+    margin-right: -8px;
+  }
+}
+@media (hover: hover) {
+  .marker-entry:hover .entry-title,
+  .bookmark:hover {
+    color: var(--accent);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bookmark svg,
+  .entry-art {
+    transition: transform 0.16s ease;
+  }
+  .bookmark:active svg,
+  .marker-entry:active .entry-art {
+    transform: scale(0.93);
+  }
+  #preferences-panel:not([hidden]) {
+    animation: reveal-card 0.16s ease-out;
+  }
+}
+.finder:has(#filters[hidden]) #search {
+  grid-column: 1/-1;
+}
+.discovery .finds {
+  margin-top: 0;
+  min-width: 0;
+}
+#results .marker-entry {
+  white-space: normal;
+}
+#results .entry-label {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 390px) {
+  .finds .section-head {
+    flex-wrap: wrap;
+  }
+  .finds .sort-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .finds .sort-label select {
+    width: auto;
+    max-width: 100%;
+  }
+}

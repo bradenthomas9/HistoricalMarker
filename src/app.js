@@ -1,3 +1,4 @@
+import { illustration } from './previews.js';
 import { placeMatches, searchFields } from './place-search.js';
 import { paintPins, markerPicker } from './marker-picker.js';
 import { sampleTrip } from './sample.js';
@@ -156,7 +157,7 @@ $('field-close').onclick = () => {
 $('field-interests').onclick = () => {
   state.selected = new Set(fieldGuide[region].topics);
   changed();
-  $('preferences-panel').open = true;
+  setFilters(true);
   document.querySelector('.preferences').scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 function countyRegion() {
@@ -295,8 +296,14 @@ function locateStart() {
   );
 }
 $('here').onclick = locateStart;
+const modeSort = { route: 'route', nearby: 'nearest', state: 'recommended', saved: 'recommended' };
+const modeSearch = { route: '', nearby: '', state: '', saved: '' };
 function setMode(mode) {
+  modeSort[state.mode] = $('sort').value;
+  modeSearch[state.mode] = $('search').value;
   state.mode = mode;
+  $('sort').value = modeSort[mode];
+  $('search').value = modeSearch[mode];
   state.limit = 18;
   if (mode === 'nearby' && state.location) applyRegion(regionForPoint(state.location));
   if (mode === 'state') countyRegion();
@@ -388,12 +395,16 @@ function mapDraw(markers) {
     view = { zoom: 1, x: 0, y: 0 };
     focusPoint = null;
   }
+  const clamp = (v, size) => Math.sign(v) * Math.min(Math.abs(v), (size * (view.zoom - 1)) / 2);
+  view.x = clamp(view.x, surface.clientWidth);
+  view.y = clamp(view.y, surface.clientHeight);
   $('map-out').disabled = $('map-fit').disabled = view.zoom === 1;
   $('map-in').disabled = view.zoom === 128;
   surface.classList.toggle('zoomed', view.zoom > 1);
   const hits = plotRoute($('map'), {
     route: state.route,
     markers,
+    boundsMarkers: state.cache?.markers ?? markers,
     region,
     counties,
 
@@ -447,7 +458,7 @@ const reader = createReader(
   },
 );
 
-const openMarkers = markerPicker({
+const showPreview = markerPicker({
   reader,
   readings: () => inscriptions,
   directions: directionsUrl,
@@ -464,12 +475,49 @@ const openMarkers = markerPicker({
   },
 });
 
+function openMarkers(m) {
+  showPreview(m);
+  const record = [
+    m.category !== 'Uncategorized' && m.category,
+    m.markerYear && 'Marker year ' + m.markerYear,
+    m.condition,
+    m.access,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  $('peek-record').textContent = record;
+  if ($('peek-more').hidden && record) {
+    $('peek-more').hidden = false;
+    $('peek-more').querySelector('summary').textContent = 'Record details';
+  }
+  const stop = $('peek-stop');
+  stop.hidden = !(state.mode === 'route' && state.road && Number.isFinite(m.alongKm));
+  function syncStop() {
+    const added = state.tripStops.has(m.id);
+    stop.disabled = !added && state.tripStops.size >= MAX_TRIP_STOPS;
+    stop.textContent = added ? 'Remove stop' : stop.disabled ? 'Stops full' : 'Add stop';
+    stop.setAttribute('aria-pressed', String(added));
+  }
+  stop.onclick = () => {
+    toggleStop(m.id);
+    syncStop();
+  };
+  syncStop();
+}
+
 function showPlaceMatches() {
   const box = $('place-results');
-  const matches = placeMatches(state.markers, $('search').value, (m) =>
-    (!$('hide-cemeteries').checked || !m.classification.cemetery) &&
-    (!$('hide-difficult').checked || (!m.classification.difficult && !sensitiveText(inscriptions[m.id]))),
-  );
+  const matches =
+    state.mode === 'saved'
+      ? []
+      : placeMatches(
+          state.markers,
+          $('search').value,
+          (m) =>
+            (!$('hide-cemeteries').checked || !m.classification.cemetery) &&
+            (!$('hide-difficult').checked ||
+              (!m.classification.difficult && !sensitiveText(inscriptions[m.id]))),
+        );
   box.replaceChildren();
   box.hidden = !matches.length;
   if (!matches.length) return;
@@ -484,13 +532,7 @@ function showPlaceMatches() {
 }
 
 function render() {
-  const active = document.activeElement,
-    activeKey = active?.dataset?.focusKey,
-    activeDetails = new Set(
-      [...document.querySelectorAll('.marker-detail[open]')].map(
-        (e) => e.closest('.marker')?.dataset.markerId,
-      ),
-    );
+  const activeKey = document.activeElement?.dataset?.focusKey;
   renderField();
   renderChips();
   const mode = state.mode,
@@ -555,7 +597,9 @@ function render() {
   }
   if (mode === 'saved') {
     source = source.filter((x) => state.saved.has(x.id));
-    displayed = orderStops(source);
+    displayed = orderStops(
+      filterCandidates(source, { query: $('search').value, hideCemeteries: false }),
+    );
   } else {
     displayed = orderStops(
       filterCandidates(source, {
@@ -582,14 +626,13 @@ function render() {
           ? 'Places near you'
           : 'Historical markers';
   $('result-count').textContent =
-    displayed.length.toLocaleString() +
-    ' of ' +
-    source.length.toLocaleString() +
-    (mode === 'saved' ? ' saved places' : ' markers in this view');
-  $('filter-count').textContent =
-    (state.selected.size
-      ? state.selected.size + (state.selected.size === 1 ? ' interest · ' : ' interests · ')
-      : '') + (hideCemeteries || hideDifficult ? 'filters on' : 'all subjects');
+    displayed.length.toLocaleString() + (displayed.length === 1 ? ' marker' : ' markers');
+  const count = state.selected.size + Number(hideCemeteries) + Number(hideDifficult);
+  $('filter-count').textContent = count ? ' · ' + count : '';
+  $('search').placeholder = mode === 'saved' ? 'Search saved places' : 'Search Texas markers';
+  $('filters').hidden = mode === 'saved';
+  if (mode === 'saved') setFilters(false);
+  $('sort').parentElement.hidden = !routeMode && !nearbyMode;
   const list = $('results');
   list.replaceChildren();
   if (!displayed.length)
@@ -599,100 +642,55 @@ function render() {
         'empty',
         nearbyMode && !state.location
           ? 'Allow location to find nearby markers.'
-          : state.markers.length
-            ? 'No matches in this view. Try a wider distance or different filters.'
-            : 'Marker data is loading, or import a source file below.',
+          : mode === 'saved' && !source.length
+            ? 'Tap a bookmark to save a place here.'
+            : state.markers.length
+              ? 'No matches in this view. Try a wider distance or different filters.'
+              : 'Marker data is loading, or import a source file below.',
       ),
     );
   for (const m of displayed.slice(0, state.limit)) {
     const card = el('article', 'marker');
     card.dataset.markerId = m.id;
-    const info = el('div', 'marker-info');
-    const groups = m.classification.groups
-      .map((id) => interests.find((g) => g.id === id)?.label)
-      .filter(Boolean);
+    const entry = button('', 'marker-entry', () => openMarkers(m));
+    entry.setAttribute('aria-haspopup', 'dialog');
+    const art = el('span', 'entry-art');
+    const { index } = illustration(m);
+    art.style.backgroundPosition = (index % 3) * 50 + '% ' + (Math.floor(index / 3) * 100) / 3 + '%';
+    art.setAttribute('aria-hidden', 'true');
     const meta = [
-      m.county ? m.county + ' County' : 'Texas',
-      routeMode
-        ? (m.distanceKm / KM_PER_MILE).toFixed(1) +
-          (state.road || state.external ? ' mi from route (straight line)' : ' mi from planning line')
-        : nearbyMode
-          ? (m.distanceKm / KM_PER_MILE).toFixed(1) + ' mi away (straight line)'
-          : null,
+      routeMode && 'Mile ' + Math.round(m.alongKm / KM_PER_MILE),
+      m.county && m.county + ' County',
+      nearbyMode && (m.distanceKm / KM_PER_MILE).toFixed(1) + ' mi away',
     ]
       .filter(Boolean)
       .join(' · ');
-    info.append(
-      el('div', 'marker-meta', meta),
-      el('h3', ''),
-      el('p', 'marker-topics', m.category === 'Uncategorized' ? 'No recorded subject' : m.category),
-    );
-    const title = button(m.name, 'open-marker', () => openMarkers(m));
-    title.setAttribute('aria-haspopup', 'dialog');
-    info.querySelector('h3').append(title);
-    info.onclick = (e) => {
-      if (!e.target.closest('button,a,details') && !window.getSelection()?.toString()) openMarkers(m);
-    };
-    if (groups.length && state.selected.size)
-      info.append(
+    const label = el('span', 'entry-label');
+    label.append(el('span', 'marker-meta', meta), el('span', 'entry-title', m.name));
+    if (routeMode)
+      label.append(
         el(
-          'p',
-          'interest-reason',
-          'Matches: ' +
-            groups
-              .filter(
-                (g) =>
-                  !state.selected.size ||
-                  [...state.selected].some((id) => interests.find((x) => x.id === id)?.label === g),
-              )
-              .join(' · '),
+          'small',
+          'entry-distance',
+          (state.tripStops.has(m.id) ? 'Trip stop · ' : '') +
+            (m.distanceKm / KM_PER_MILE).toFixed(1) +
+            ' mi from route',
         ),
       );
-    const details = el('details', 'marker-detail');
-    details.open = activeDetails.has(m.id);
-    details.append(
-      el('summary', '', 'Record details'),
-      el(
-        'p',
-        '',
-        [
-          m.markerYear ? 'Marker installed ' + m.markerYear : null,
-          m.condition ? 'Condition: ' + m.condition : null,
-          m.access,
-        ]
-          .filter(Boolean)
-          .join(' · ') || 'No additional metadata recorded.',
-      ),
-    );
-    info.append(details);
-    const actions = el('div', 'actions');
-    if (inscriptions[m.id] && m.sourceUrl)
-      actions.append(button('Hear or read', 'action-primary', () => openMarkers(m)));
-    if (m.sourceUrl) actions.append(link('Atlas record', m.sourceUrl, 'action'));
-    actions.append(
-      link('Apple Maps', directionsUrl(m), 'action'),
-      link('Waze', directionsUrl(m, 'waze'), 'action'),
-    );
-    const limit = state.limit;
-    const save = button(state.saved.has(m.id) ? 'Saved' : 'Save', 'action', () => {
-      state.saved.has(m.id) ? state.saved.delete(m.id) : state.saved.add(m.id);
+    entry.append(art, label);
+    const saved = state.saved.has(m.id);
+    const save = button('', 'bookmark', () => {
+      if (saved) state.saved.delete(m.id);
+      else state.saved.add(m.id);
       writeLocal('historyroute.saved', [...state.saved]);
-      state.limit = limit;
       render();
     });
-    save.setAttribute('aria-pressed', String(state.saved.has(m.id)));
+    save.innerHTML =
+      '<svg aria-hidden="true" width="19" height="23" viewBox="0 0 20 24"><path d="M3 2H17V22L10 17L3 22Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+    save.setAttribute('aria-pressed', String(saved));
+    save.setAttribute('aria-label', (saved ? 'Unsave ' : 'Save ') + m.name);
     save.dataset.focusKey = 'save-' + m.id;
-    actions.append(save);
-    if (routeMode && !state.external) {
-      const add = button(state.tripStops.has(m.id) ? 'Remove stop' : 'Add stop', 'action', () =>
-        toggleStop(m.id),
-      );
-      add.dataset.focusKey = 'stop-' + m.id;
-      add.setAttribute('aria-pressed', String(state.tripStops.has(m.id)));
-      add.disabled = state.tripStops.size >= MAX_TRIP_STOPS && !state.tripStops.has(m.id);
-      actions.append(add);
-    }
-    card.append(info, actions);
+    card.append(entry, save);
     list.append(card);
   }
   $('more').hidden = displayed.length <= state.limit;
@@ -794,7 +792,11 @@ async function calculateRoad() {
   }
 }
 $('road-route').onclick = calculateRoad;
-if (matchMedia('(max-width:760px)').matches) $('preferences-panel').open = false;
+function setFilters(open) {
+  $('preferences-panel').hidden = !open;
+  $('filters').setAttribute('aria-expanded', String(open));
+}
+$('filters').onclick = () => setFilters($('preferences-panel').hidden);
 function changed() {
   state.limit = 18;
   prefs();
